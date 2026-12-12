@@ -78,16 +78,6 @@ const currentPath = normalize(Astro.url.pathname);
 	const LANG_KEY = 'evers_invoice:lang';
 	const langToggle = document.getElementById('lang-toggle');
 
-	const syncTitle = () => {
-		const lang = document.documentElement.dataset.lang === 'es' ? 'es' : 'en';
-		const title = document.querySelector<HTMLMetaElement>(`meta[name="title-${lang}"]`)?.content;
-		if (title) document.title = title;
-	};
-
-	syncTitle();
-	// Also catches a language set by a shared link
-	new MutationObserver(syncTitle).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
-
 	langToggle?.addEventListener('click', () => {
 		const root = document.documentElement;
 		const nextLang = root.dataset.lang === 'es' ? 'en' : 'es';

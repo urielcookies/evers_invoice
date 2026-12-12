@@ -6,9 +6,10 @@ interface Props {
 	title?: string;
 	/** Spanish page title, used when the app is switched to Español */
 	titleEs?: string;
+	showNavbar?: boolean;
 }
 
-const { title, titleEs } = Astro.props;
+const { title, titleEs, showNavbar = true } = Astro.props;
 const pageTitle = title ? `${title} · EversInvoice` : "EversInvoice";
 const pageTitleEs = titleEs ? `${titleEs} · EversInvoice` : pageTitle;
 ---
@@ -40,13 +41,28 @@ const pageTitleEs = titleEs ? `${titleEs} · EversInvoice` : pageTitle;
 		<meta name="title-es" content={pageTitleEs} />
 	</head>
 	<body>
-		<header>
-			<Navbar />
-		</header>
+		{
+			showNavbar && (
+				<header>
+					<Navbar />
+				</header>
+			)
+		}
 		<main>
 			<slot />
 		</main>
 		<LanguagePrompt />
+		<script>
+			// Tab title follows the app language (also when a shared link sets it)
+			const syncTitle = () => {
+				const lang = document.documentElement.dataset.lang === 'es' ? 'es' : 'en';
+				const title = document.querySelector<HTMLMetaElement>(`meta[name="title-${lang}"]`)?.content;
+				if (title) document.title = title;
+			};
+
+			syncTitle();
+			new MutationObserver(syncTitle).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+		</script>
 	</body>
 </html>
 
