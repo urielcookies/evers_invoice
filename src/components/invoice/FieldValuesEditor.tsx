@@ -3,6 +3,7 @@ import { ActionIcon, Badge, Box, Button, Group, Stack, Text, TextInput, Tooltip 
 import { createField, type Field } from '../../lib/db';
 import { useT } from '../../i18n/useT';
 import { useIsMobile } from '../app/useIsMobile';
+import { useRowTransitions } from '../app/useRowTransitions';
 import { PencilIcon, TrashIcon } from './icons';
 import LabelToggle from './LabelToggle';
 
@@ -13,6 +14,7 @@ interface FieldRowProps {
 	/** The first field (Company name / Job name) is always the title, so it can't be renamed or removed. */
 	isLocked: boolean;
 	startRenaming: boolean;
+	rowRef?: (element: HTMLElement | null) => void;
 	onChange: (patch: Partial<Field>) => void;
 	onRemove: () => void;
 }
@@ -21,7 +23,7 @@ interface FieldRowProps {
  * The field name reads as a plain label (with ✏️ to rename), so it doesn't look like a second box
  * to fill in. Only the value is an input.
  */
-const FieldRow = ({ field, isHeadline, isLocked, startRenaming, onChange, onRemove }: FieldRowProps) => {
+const FieldRow = ({ field, isHeadline, isLocked, startRenaming, rowRef, onChange, onRemove }: FieldRowProps) => {
 	const { t } = useT();
 	const isMobile = useIsMobile();
 	const [isRenaming, setIsRenaming] = useState(startRenaming);
@@ -63,7 +65,7 @@ const FieldRow = ({ field, isHeadline, isLocked, startRenaming, onChange, onRemo
 	);
 
 	return (
-		<Stack gap={4}>
+		<Stack gap={4} ref={rowRef}>
 			{label}
 			<Group gap="xs" wrap="nowrap">
 				<TextInput
@@ -95,6 +97,7 @@ const FieldValuesEditor = ({ fields, onChange }: FieldValuesEditorProps) => {
 	const { t } = useT();
 	// A field added with "+ Add field" opens straight into naming it
 	const [newFieldId, setNewFieldId] = useState<string | null>(null);
+	const { rowRef, removeRow } = useRowTransitions(fields, onChange);
 
 	const updateField = (id: string, patch: Partial<Field>) => {
 		onChange(fields.map((field) => (field.id === id ? { ...field, ...patch } : field)));
@@ -119,8 +122,9 @@ const FieldValuesEditor = ({ fields, onChange }: FieldValuesEditorProps) => {
 					isHeadline={index === headlineIndex}
 					isLocked={index === 0}
 					startRenaming={field.id === newFieldId}
+					rowRef={rowRef(field.id)}
 					onChange={(patch) => updateField(field.id, patch)}
-					onRemove={() => onChange(fields.filter((item) => item.id !== field.id))}
+					onRemove={() => removeRow(field.id)}
 				/>
 			))}
 			<Button variant="subtle" size="xs" onClick={addField} style={{ alignSelf: 'flex-start' }}>

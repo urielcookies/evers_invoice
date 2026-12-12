@@ -64,7 +64,9 @@ const currentPath = normalize(Astro.url.pathname);
 	toggle?.addEventListener('click', () => {
 		const root = document.documentElement;
 		const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+		root.classList.add('theme-transition');
 		root.dataset.theme = nextTheme;
+		window.setTimeout(() => root.classList.remove('theme-transition'), 300);
 		try {
 			localStorage.setItem(THEME_KEY, nextTheme);
 		} catch {
@@ -193,7 +195,13 @@ const currentPath = normalize(Astro.url.pathname);
 		cursor: pointer;
 		transition:
 			background-color 0.15s,
-			color 0.15s;
+			color 0.15s,
+			transform 0.12s;
+	}
+
+	.lang-toggle:active,
+	.theme-toggle:active {
+		transform: scale(0.94);
 	}
 
 	.lang-toggle:hover {
@@ -228,7 +236,8 @@ const currentPath = normalize(Astro.url.pathname);
 		cursor: pointer;
 		transition:
 			background-color 0.15s,
-			color 0.15s;
+			color 0.15s,
+			transform 0.12s;
 	}
 
 	.theme-toggle:hover {

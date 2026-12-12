@@ -110,6 +110,23 @@ const pageTitleEs = titleEs ? `${titleEs} · EversInvoice` : pageTitle;
 		letter-spacing: -0.02em;
 	}
 
+	/* Light/dark switch fades instead of snapping; the class is added briefly by the navbar toggle */
+	:root.theme-transition,
+	:root.theme-transition * {
+		transition:
+			background-color 250ms ease,
+			color 250ms ease,
+			border-color 250ms ease,
+			fill 250ms ease !important;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:root.theme-transition,
+		:root.theme-transition * {
+			transition: none !important;
+		}
+	}
+
 	/* Static (Astro) text is written in both languages; only the active one is shown */
 	:root[data-lang='es'] .lang-en,
 	:root:not([data-lang='es']) .lang-es {

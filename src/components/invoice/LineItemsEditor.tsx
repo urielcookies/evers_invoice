@@ -3,6 +3,7 @@ import { createLineItem, type LineItem } from '../../lib/db';
 import { formatMoney, lineTotal } from '../../lib/totals';
 import { useT } from '../../i18n/useT';
 import { useIsMobile } from '../app/useIsMobile';
+import { useRowTransitions } from '../app/useRowTransitions';
 import { TrashIcon } from './icons';
 import NumberField from './NumberField';
 
@@ -24,7 +25,7 @@ const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorPr
 		onChange(items.map((item) => (item.id === id ? { ...item, ...patch } : item)));
 	};
 
-	const removeItem = (id: string) => onChange(items.filter((row) => row.id !== id));
+	const { rowRef, removeRow: removeItem } = useRowTransitions(items, onChange);
 
 	const inputs = (item: LineItem, index: number) => ({
 		description: (
@@ -100,7 +101,7 @@ const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorPr
 				{items.map((item, index) => {
 					const field = inputs(item, index);
 					return (
-						<Paper key={item.id} withBorder p="sm" radius="md" bg="var(--mantine-color-default)">
+						<Paper key={item.id} withBorder p="sm" radius="md" bg="var(--mantine-color-default)" ref={rowRef(item.id)}>
 							<Stack gap="xs">
 								<Group justify="space-between">
 									<Text size="xs" fw={600} c="dimmed">
@@ -160,7 +161,7 @@ const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorPr
 					{items.map((item, index) => {
 						const field = inputs(item, index);
 						return (
-							<Group key={item.id} gap="xs" wrap="nowrap">
+							<Group key={item.id} gap="xs" wrap="nowrap" ref={rowRef(item.id)}>
 								{field.description}
 								{field.quantity}
 								{showUnit && field.unit}

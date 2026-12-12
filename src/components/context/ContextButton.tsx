@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActionIcon, Button, Divider, FileButton, Group, Image, Modal, Paper, Stack, Switch, Tabs, Text, TextInput } from '@mantine/core';
 import {
 	contextRepo,
@@ -14,9 +14,12 @@ import {
 } from '../../lib/db';
 import { resizeLogo } from '../../lib/image';
 import LabelToggle from '../invoice/LabelToggle';
+import AnimatedHeight from '../app/AnimatedHeight';
 import AppProvider from '../app/AppProvider';
 import { useT } from '../../i18n/useT';
+import { useFlipAnimation } from '../app/useFlipAnimation';
 import { useIsMobile } from '../app/useIsMobile';
+import { useRowTransitions } from '../app/useRowTransitions';
 
 type Row = Field | FieldDefinition;
 type ListSection = 'business' | 'billTo' | 'project';
@@ -70,13 +73,16 @@ const FieldListEditor = <T extends Row>({ description, rows, withValues, showErr
 	const isMobile = useIsMobile();
 	const { t } = useT();
 	const iconSize = isMobile ? 'xl' : 'md';
+	const listRef = useRef<HTMLDivElement>(null);
+	useFlipAnimation(listRef, rows.map((row) => row.id).join());
+	const { rowRef, removeRow } = useRowTransitions(rows, onChange);
 
 	const updateRow = (id: string, patch: Partial<Field>) => {
 		onChange(rows.map((row) => (row.id === id ? { ...row, ...patch } : row)));
 	};
 
 	return (
-		<Stack gap="sm">
+		<Stack gap="sm" ref={listRef}>
 			<Text size="sm" c="dimmed">
 				{description}
 			</Text>
@@ -117,7 +123,7 @@ const FieldListEditor = <T extends Row>({ description, rows, withValues, showErr
 						<ActionIcon variant="subtle" color="gray" size={iconSize} aria-label={t.common.moveDown} disabled={index === rows.length - 1} onClick={() => onChange(moveItem(rows, index, index + 1))}>
 							<ArrowIcon direction="down" />
 						</ActionIcon>
-						<ActionIcon variant="subtle" color="red" size={iconSize} aria-label={t.common.removeField} onClick={() => onChange(rows.filter((item) => item.id !== row.id))}>
+						<ActionIcon variant="subtle" color="red" size={iconSize} aria-label={t.common.removeField} onClick={() => removeRow(row.id)}>
 							<TrashIcon />
 						</ActionIcon>
 					</Group>
@@ -125,7 +131,7 @@ const FieldListEditor = <T extends Row>({ description, rows, withValues, showErr
 
 				// Phones: each field is a small card with the inputs stacked full width
 				return isMobile ? (
-					<Paper key={row.id} withBorder p="sm" radius="md">
+					<Paper key={row.id} withBorder p="sm" radius="md" data-flip-id={row.id} ref={rowRef(row.id)}>
 						<Stack gap="xs">
 							{nameInput}
 							{valueInput}
@@ -133,7 +139,7 @@ const FieldListEditor = <T extends Row>({ description, rows, withValues, showErr
 						</Stack>
 					</Paper>
 				) : (
-					<Group key={row.id} gap="xs" align="flex-start" wrap="nowrap">
+					<Group key={row.id} gap="xs" align="flex-start" wrap="nowrap" data-flip-id={row.id} ref={rowRef(row.id)}>
 						{nameInput}
 						{valueInput}
 						{actions}
@@ -247,84 +253,86 @@ export const ContextDialog = ({ fullWidth = false }: { fullWidth?: boolean }) =>
 							<Tabs.Tab value="options">{t.context.tabOptions}</Tabs.Tab>
 						</Tabs.List>
 
-						<Tabs.Panel value="business">
-							<Stack gap="sm" mb="lg">
-								<TextInput
-									label={t.context.businessName}
-									description={t.context.businessNameHint}
-									placeholder={t.context.businessNamePlaceholder}
-									value={branding.name}
-									onChange={(event) => setBranding({ ...branding, name: event.currentTarget.value })}
-								/>
-								<TextInput
-									label={t.context.tagline}
-									placeholder={t.context.taglinePlaceholder}
-									value={branding.tagline}
-									onChange={(event) => setBranding({ ...branding, tagline: event.currentTarget.value })}
-								/>
-								<div>
-									<Text size="sm" fw={500} mb={4}>
-										{t.context.logo}
-									</Text>
-									<Group gap="sm">
-										{branding.logo !== '' && <Image src={branding.logo} alt={t.context.logoAlt} h={40} w="auto" fit="contain" />}
-										<FileButton onChange={handleLogo} accept="image/png,image/jpeg,image/webp,image/svg+xml">
-											{(props) => (
-												<Button {...props} variant="default" size="xs">
-													{branding.logo === '' ? t.context.uploadLogo : t.context.replaceLogo}
+						<AnimatedHeight animateKey={activeTab ?? ''}>
+							<Tabs.Panel value="business" className="ei-fade-up">
+								<Stack gap="sm" mb="lg">
+									<TextInput
+										label={t.context.businessName}
+										description={t.context.businessNameHint}
+										placeholder={t.context.businessNamePlaceholder}
+										value={branding.name}
+										onChange={(event) => setBranding({ ...branding, name: event.currentTarget.value })}
+									/>
+									<TextInput
+										label={t.context.tagline}
+										placeholder={t.context.taglinePlaceholder}
+										value={branding.tagline}
+										onChange={(event) => setBranding({ ...branding, tagline: event.currentTarget.value })}
+									/>
+									<div>
+										<Text size="sm" fw={500} mb={4}>
+											{t.context.logo}
+										</Text>
+										<Group gap="sm">
+											{branding.logo !== '' && <Image src={branding.logo} alt={t.context.logoAlt} h={40} w="auto" fit="contain" />}
+											<FileButton onChange={handleLogo} accept="image/png,image/jpeg,image/webp,image/svg+xml">
+												{(props) => (
+													<Button {...props} variant="default" size="xs">
+														{branding.logo === '' ? t.context.uploadLogo : t.context.replaceLogo}
+													</Button>
+												)}
+											</FileButton>
+											{branding.logo !== '' && (
+												<Button variant="subtle" color="red" size="xs" onClick={() => setBranding({ ...branding, logo: '' })}>
+													{t.common.remove}
 												</Button>
 											)}
-										</FileButton>
-										{branding.logo !== '' && (
-											<Button variant="subtle" color="red" size="xs" onClick={() => setBranding({ ...branding, logo: '' })}>
-												{t.common.remove}
-											</Button>
+										</Group>
+										{logoError !== '' && (
+											<Text size="xs" c="red" mt={4}>
+												{logoError}
+											</Text>
 										)}
-									</Group>
-									{logoError !== '' && (
-										<Text size="xs" c="red" mt={4}>
-											{logoError}
-										</Text>
-									)}
-								</div>
-							</Stack>
-							<Divider label={t.context.details} labelPosition="left" mb="sm" />
-							<FieldListEditor
-								description={t.context.detailsHint}
-								rows={draft.business}
-								withValues
-								showErrors={showErrors}
-								labelPlaceholder={t.context.detailsPlaceholder}
-								onChange={(rows) => setSection('business', rows)}
-								onAdd={() => setSection('business', [...draft.business, createField()])}
-							/>
-						</Tabs.Panel>
+									</div>
+								</Stack>
+								<Divider label={t.context.details} labelPosition="left" mb="sm" />
+								<FieldListEditor
+									description={t.context.detailsHint}
+									rows={draft.business}
+									withValues
+									showErrors={showErrors}
+									labelPlaceholder={t.context.detailsPlaceholder}
+									onChange={(rows) => setSection('business', rows)}
+									onAdd={() => setSection('business', [...draft.business, createField()])}
+								/>
+							</Tabs.Panel>
 
-						<Tabs.Panel value="options">
-							<Stack gap="md">
-								<Text size="sm" c="dimmed">
-									{t.context.optionsHint}
-								</Text>
-								<Switch
-									label={t.context.unitColumn}
-									description={t.context.unitColumnHint}
-									checked={draft.options.showUnit}
-									onChange={(event) => setOption('showUnit', event.currentTarget.checked)}
-								/>
-								<Switch
-									label={t.context.salesTax}
-									description={t.context.salesTaxHint}
-									checked={draft.options.showTax}
-									onChange={(event) => setOption('showTax', event.currentTarget.checked)}
-								/>
-								<Switch
-									label={t.context.deposit}
-									description={t.context.depositHint}
-									checked={draft.options.showDeposit}
-									onChange={(event) => setOption('showDeposit', event.currentTarget.checked)}
-								/>
-							</Stack>
-						</Tabs.Panel>
+							<Tabs.Panel value="options" className="ei-fade-up">
+								<Stack gap="md">
+									<Text size="sm" c="dimmed">
+										{t.context.optionsHint}
+									</Text>
+									<Switch
+										label={t.context.unitColumn}
+										description={t.context.unitColumnHint}
+										checked={draft.options.showUnit}
+										onChange={(event) => setOption('showUnit', event.currentTarget.checked)}
+									/>
+									<Switch
+										label={t.context.salesTax}
+										description={t.context.salesTaxHint}
+										checked={draft.options.showTax}
+										onChange={(event) => setOption('showTax', event.currentTarget.checked)}
+									/>
+									<Switch
+										label={t.context.deposit}
+										description={t.context.depositHint}
+										checked={draft.options.showDeposit}
+										onChange={(event) => setOption('showDeposit', event.currentTarget.checked)}
+									/>
+								</Stack>
+							</Tabs.Panel>
+						</AnimatedHeight>
 					</Tabs>
 
 					{saveError !== '' && (

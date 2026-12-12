@@ -151,6 +151,7 @@ export const es: Messages = {
 		copyBlocked: 'No se pudo copiar. Seleccione el enlace de arriba y cópielo a mano.',
 		shareSheet: 'Compartir…',
 		copy: 'Copiar enlace',
+		copiedShort: 'Copiado',
 		sheetTitle: (number: string) => `Factura ${number}`,
 	},
 

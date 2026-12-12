@@ -150,6 +150,7 @@ export const en = {
 		copyBlocked: 'Copying was blocked. Select the link above and copy it manually.',
 		shareSheet: 'Share…',
 		copy: 'Copy link',
+		copiedShort: 'Copied',
 		sheetTitle: (number: string) => `Invoice ${number}`,
 	},
 

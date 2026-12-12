@@ -41,7 +41,15 @@ const PdfPages = ({ blob }: { blob: Blob }) => {
 						key={src.slice(-32) + index}
 						src={src}
 						alt={t.preview.pageAlt(index + 1)}
-						style={{ display: 'block', width: '100%', borderRadius: 6, background: '#fff', boxShadow: '0 2px 12px rgba(0, 0, 0, 0.25)' }}
+						className="ei-fade-up"
+						style={{
+							display: 'block',
+							width: '100%',
+							borderRadius: 6,
+							background: '#fff',
+							boxShadow: '0 2px 12px rgba(0, 0, 0, 0.25)',
+							animationDelay: `${index * 80}ms`,
+						}}
 					/>
 				))
 			)}

@@ -3,6 +3,7 @@ import { Button, Group, Modal, SegmentedControl, Stack, Text, TextInput } from '
 import type { InvoiceFormValues } from '../../lib/invoiceForm';
 import type { Language } from '../../i18n/language';
 import { useT } from '../../i18n/useT';
+import { CheckIcon } from './icons';
 import { createShareUrl, type SharedBusiness, type ShareMode } from '../../lib/share';
 
 // Most apps handle much longer links, but some older texting apps start cutting them off around here
@@ -22,6 +23,7 @@ const ShareDialog = ({ opened, values, business, onClose }: ShareDialogProps) =>
 	// Defaults to the language you're using; pick Español when sending to someone who reads Spanish
 	const [language, setLanguage] = useState<Language>(currentLanguage);
 	const [feedback, setFeedback] = useState('');
+	const [justCopied, setJustCopied] = useState(false);
 
 	const url = useMemo(() => (opened ? createShareUrl(mode, values, business, language) : ''), [opened, mode, values, business, language]);
 	const canUseShareSheet = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -30,6 +32,8 @@ const ShareDialog = ({ opened, values, business, onClose }: ShareDialogProps) =>
 		try {
 			await navigator.clipboard.writeText(url);
 			setFeedback(t.share.copied);
+			setJustCopied(true);
+			setTimeout(() => setJustCopied(false), 2000);
 		} catch {
 			setFeedback(t.share.copyBlocked);
 		}
@@ -103,7 +107,9 @@ const ShareDialog = ({ opened, values, business, onClose }: ShareDialogProps) =>
 								{t.share.shareSheet}
 							</Button>
 						)}
-						<Button onClick={copy}>{t.share.copy}</Button>
+						<Button onClick={copy} color={justCopied ? 'teal' : undefined} leftSection={justCopied ? <CheckIcon /> : undefined}>
+							{justCopied ? t.share.copiedShort : t.share.copy}
+						</Button>
 					</Group>
 				</Group>
 			</Stack>

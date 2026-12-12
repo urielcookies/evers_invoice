@@ -91,7 +91,7 @@ const InvoicePreview = ({ opened, blob, fileName, error, isDownloading, onClose,
 						<Loader />
 					</Center>
 				) : (
-					<iframe src={`${previewUrl}#toolbar=0&navpanes=0`} title={t.preview.frameTitle} style={{ width: '100%', height: '70vh', border: 0, borderRadius: 8, background: '#fff' }} />
+					<iframe className="ei-fade-up" src={`${previewUrl}#toolbar=0&navpanes=0`} title={t.preview.frameTitle} style={{ width: '100%', height: '70vh', border: 0, borderRadius: 8, background: '#fff' }} />
 				)}
 
 				<Group justify="flex-end" gap="sm">

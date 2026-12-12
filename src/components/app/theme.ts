@@ -1,4 +1,4 @@
-import { createTheme, type MantineColorsTuple } from '@mantine/core';
+import { createTheme, Modal, type MantineColorsTuple } from '@mantine/core';
 
 // Matches --color-accent in Layout.astro (light: shade 7, dark: shade 5)
 const terracotta: MantineColorsTuple = [
@@ -37,4 +37,8 @@ export const theme = createTheme({
 	defaultRadius: 'md',
 	// Mantine defaults buttons to the arrow cursor; use the hand like the rest of the site
 	cursorType: 'pointer',
+	respectReducedMotion: true,
+	components: {
+		Modal: Modal.extend({ defaultProps: { transitionProps: { transition: 'pop', duration: 200 } } }),
+	},
 });

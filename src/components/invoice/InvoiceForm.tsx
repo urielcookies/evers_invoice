@@ -24,9 +24,10 @@ import { businessFromContext, toPdfProfile, type SharedBusiness } from '../../li
 import { createSampleInvoice } from '../../lib/sampleInvoice';
 import { computeInvoiceTotals, formatMoney } from '../../lib/totals';
 import { useT } from '../../i18n/useT';
+import { useAnimatedNumber } from '../app/useAnimatedNumber';
 import { useIsMobile } from '../app/useIsMobile';
 import FieldValuesEditor from './FieldValuesEditor';
-import { DotsIcon, ShareIcon } from './icons';
+import { CheckIcon, DotsIcon, ShareIcon } from './icons';
 import InvoicePreview from './InvoicePreview';
 import LineItemsEditor from './LineItemsEditor';
 import NumberField from './NumberField';
@@ -75,6 +76,7 @@ const InvoiceForm = () => {
 	const [isConfirmingNew, setIsConfirmingNew] = useState(false);
 	const [isShareOpen, setIsShareOpen] = useState(false);
 	const [isSampleDataOpen, setIsSampleDataOpen] = useState(false);
+	const [justSaved, setJustSaved] = useState(false);
 
 	// Keep a draft so a refresh or closed tab doesn't lose work
 	const persistDraft = useDebouncedCallback((draft: InvoiceDraft) => saveDraft(draft), 300);
@@ -93,6 +95,8 @@ const InvoiceForm = () => {
 	const business = businessOverride ?? businessFromContext(profile, context);
 	const options = business.options;
 	const totals = computeInvoiceTotals(toPrintableInvoice(values), options);
+	const shownTotal = useAnimatedNumber(totals.total);
+	const shownBalance = useAnimatedNumber(totals.balanceDue);
 	const pdfProps = (number = values.number) => ({
 		invoice: { ...toPrintableInvoice(values), number },
 		profile: toPdfProfile(business, businessOverride ? '' : (profile?.logo ?? '')),
@@ -146,6 +150,8 @@ const InvoiceForm = () => {
 			const blob = await renderInvoicePdf(pdfProps(saved.number));
 			downloadBlob(blob, invoiceFileName(saved.number, values.billTo));
 			setStatus(t.form.savedAs(saved.number));
+			setJustSaved(true);
+			setTimeout(() => setJustSaved(false), 2000);
 		} catch (error) {
 			setFormError(error instanceof StorageFullError ? t.common.storageFull : t.common.saveFailed);
 		} finally {
@@ -216,7 +222,7 @@ const InvoiceForm = () => {
 						{t.form.title}
 					</Title>
 					{savedId && (
-						<Badge variant="light" color="teal">
+						<Badge variant="light" color="teal" className="ei-pop-in">
 							{t.form.saved}
 						</Badge>
 					)}
@@ -333,12 +339,12 @@ const InvoiceForm = () => {
 						<Divider />
 						<SummaryRow label={t.form.subtotal} value={formatMoney(totals.subtotal)} />
 						{options.showTax && <SummaryRow label={t.form.salesTax(values.taxRate)} value={formatMoney(totals.tax)} />}
-						<SummaryRow label={t.form.total} value={formatMoney(totals.total)} strong />
+						<SummaryRow label={t.form.total} value={formatMoney(shownTotal)} strong />
 						{options.showDeposit && totals.paid > 0 && <SummaryRow label={t.form.depositReceived} value={`-${formatMoney(totals.paid)}`} />}
 						<Paper bg="var(--mantine-primary-color-filled)" c="white" p="sm" radius="sm">
 							<Group justify="space-between">
 								<Text fw={700}>{t.form.balanceDue}</Text>
-								<Text fw={700}>{formatMoney(totals.balanceDue)}</Text>
+								<Text fw={700}>{formatMoney(shownBalance)}</Text>
 							</Group>
 						</Paper>
 					</Stack>
@@ -371,7 +377,7 @@ const InvoiceForm = () => {
 									{t.form.balanceDue}
 								</Text>
 								<Text fw={700} size="lg">
-									{formatMoney(totals.balanceDue)}
+									{formatMoney(shownBalance)}
 								</Text>
 							</Box>
 							<Group gap="xs" wrap="nowrap">
@@ -381,8 +387,8 @@ const InvoiceForm = () => {
 								<Button variant="default" h={42} px="sm" onClick={openPreview}>
 									{t.form.preview}
 								</Button>
-								<Button h={42} px="sm" onClick={download} loading={isDownloading}>
-									{t.form.download}
+								<Button h={42} px="sm" onClick={download} loading={isDownloading} color={justSaved ? 'teal' : undefined} leftSection={justSaved ? <CheckIcon /> : undefined}>
+									{justSaved ? t.form.saved : t.form.download}
 								</Button>
 							</Group>
 						</Group>
@@ -397,8 +403,8 @@ const InvoiceForm = () => {
 					<Button variant="default" onClick={openPreview}>
 						{t.form.preview}
 					</Button>
-					<Button onClick={download} loading={isDownloading}>
-						{t.form.downloadPdf}
+					<Button onClick={download} loading={isDownloading} color={justSaved ? 'teal' : undefined} leftSection={justSaved ? <CheckIcon /> : undefined}>
+						{justSaved ? t.form.saved : t.form.downloadPdf}
 					</Button>
 				</Group>
 			)}

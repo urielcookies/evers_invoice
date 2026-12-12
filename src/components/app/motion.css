@@ -1,0 +1,59 @@
+@keyframes ei-pop {
+	0% {
+		opacity: 0;
+		transform: scale(0.6);
+	}
+	70% {
+		opacity: 1;
+		transform: scale(1.08);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@keyframes ei-fade-up {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* Pressed feel: buttons dip slightly when tapped */
+.mantine-Button-root,
+.mantine-ActionIcon-root {
+	transition:
+		transform 120ms ease,
+		background-color 150ms ease,
+		color 150ms ease,
+		border-color 150ms ease;
+}
+
+.mantine-Button-root:active:not(:disabled, [data-disabled], [data-loading]),
+.mantine-ActionIcon-root:active:not(:disabled, [data-disabled]) {
+	transform: scale(0.97);
+}
+
+.ei-pop-in {
+	animation: ei-pop 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ei-fade-up {
+	animation: ei-fade-up 260ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ei-pop-in,
+	.ei-fade-up {
+		animation: none !important;
+	}
+
+	.mantine-Button-root:active,
+	.mantine-ActionIcon-root:active {
+		transform: none !important;
+	}
+}
