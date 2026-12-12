@@ -294,8 +294,8 @@ const InvoiceForm = () => {
 			<SimpleGrid cols={{ base: 1, md: 2 }}>
 				<Section title={t.form.termsAndNotes}>
 					<Stack gap="sm">
-						<Textarea label={t.form.paymentTerms} autosize minRows={2} value={values.terms} onChange={(event) => set('terms', event.currentTarget.value)} />
-						<Textarea label={t.form.notes} placeholder={t.form.notesPlaceholder} autosize minRows={2} value={values.notes} onChange={(event) => set('notes', event.currentTarget.value)} />
+						<Textarea label={t.form.paymentTerms} autosize minRows={3} resize="vertical" value={values.terms} onChange={(event) => set('terms', event.currentTarget.value)} />
+						<Textarea label={t.form.notes} placeholder={t.form.notesPlaceholder} autosize minRows={3} resize="vertical" value={values.notes} onChange={(event) => set('notes', event.currentTarget.value)} />
 					</Stack>
 				</Section>
 
