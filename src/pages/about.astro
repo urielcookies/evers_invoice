@@ -39,7 +39,8 @@ import Layout from '../layouts/Layout.astro';
 					<h3>Fill in the invoice</h3>
 					<p>
 						Enter who you're billing (<strong>Bill to</strong>), the job (<strong>Project</strong>) and your <strong>line items</strong> —
-						a description, quantity, unit and price for each. Add the tax rate and any deposit already received. The totals update as you go.
+						a description, quantity and price for each. The totals update as you go. If you charge sales tax or took a deposit, turn those on
+						in <strong>Business profile → Options</strong> first.
 					</p>
 				</li>
 				<li>
@@ -50,7 +51,7 @@ import Layout from '../layouts/Layout.astro';
 					<h3>Download or share</h3>
 					<p>
 						<strong>Download PDF</strong> saves the file and keeps a copy of the invoice in the app. <strong>Share</strong> creates a link you
-						can text or email.
+						can text or email. On a phone, the preview also has <strong>Send PDF</strong>, which attaches the PDF to a text, WhatsApp or email.
 					</p>
 				</li>
 				<li>
@@ -84,8 +85,12 @@ import Layout from '../layouts/Layout.astro';
 			<h2>Tips</h2>
 			<ul class="features">
 				<li>Fields you leave empty don't appear on the PDF, so there are no blank lines.</li>
+				<li>
+					In <strong>Bill to</strong> and <strong>Project</strong>, the first field (Company name, Job name) is the bold title on the invoice. For
+					the other fields, tap 👁 to choose whether the field's name prints next to its value — for example "Project #  SRB-031" or just the value.
+				</li>
 				<li>Your work is saved as you type. If you close the page by accident, it'll still be there when you come back.</li>
-				<li>Turn off the unit column, sales tax or deposit lines in <strong>Business profile → Options</strong> if you don't use them.</li>
+				<li>The unit column, sales tax and deposit lines start off. Turn on the ones you use in <strong>Business profile → Options</strong>.</li>
 				<li>On a phone, the balance due and the Preview and Download buttons stay at the bottom of the screen.</li>
 				<li>The <strong>ES / EN</strong> button at the top switches the app between English and Spanish. The PDF is always in English.</li>
 			</ul>
@@ -144,8 +149,8 @@ import Layout from '../layouts/Layout.astro';
 					<h3>Llene la factura</h3>
 					<p>
 						Escriba a quién le factura (<strong>Facturar a</strong>), el trabajo (<strong>Proyecto</strong>) y los
-						<strong>conceptos</strong> — una descripción, cantidad, unidad y precio para cada uno. Agregue la tasa de impuesto y cualquier
-						anticipo ya recibido. Los totales se actualizan mientras escribe.
+						<strong>conceptos</strong> — una descripción, cantidad y precio para cada uno. Los totales se actualizan mientras escribe. Si
+						cobra impuesto sobre ventas o recibió un anticipo, actívelos primero en <strong>Perfil del negocio → Opciones</strong>.
 					</p>
 				</li>
 				<li>
@@ -156,7 +161,8 @@ import Layout from '../layouts/Layout.astro';
 					<h3>Descárguela o compártala</h3>
 					<p>
 						<strong>Descargar PDF</strong> guarda el archivo y conserva una copia de la factura en la aplicación.
-						<strong>Compartir</strong> crea un enlace que puede enviar por mensaje de texto o correo.
+						<strong>Compartir</strong> crea un enlace que puede enviar por mensaje de texto o correo. En el teléfono, la vista previa también
+						tiene <strong>Enviar PDF</strong>, que adjunta el PDF a un mensaje de texto, WhatsApp o correo.
 					</p>
 				</li>
 				<li>
@@ -191,8 +197,13 @@ import Layout from '../layouts/Layout.astro';
 			<h2>Consejos</h2>
 			<ul class="features">
 				<li>Los campos que deje vacíos no aparecen en el PDF, así que no quedan líneas en blanco.</li>
+				<li>
+					En <strong>Facturar a</strong> y <strong>Proyecto</strong>, el primer campo (Company name, Job name) es el título en negrita de la
+					factura. En los demás campos, toque 👁 para elegir si el nombre del campo se imprime junto a su valor — por ejemplo "Project #  SRB-031"
+					o solo el valor.
+				</li>
 				<li>Su trabajo se guarda mientras escribe. Si cierra la página por accidente, seguirá ahí cuando regrese.</li>
-				<li>Apague la columna de unidad, el impuesto o el anticipo en <strong>Perfil del negocio → Opciones</strong> si no los usa.</li>
+				<li>La columna de unidad, el impuesto y el anticipo empiezan apagados. Active los que use en <strong>Perfil del negocio → Opciones</strong>.</li>
 				<li>En el teléfono, el saldo pendiente y los botones de Vista previa y Descargar se quedan abajo en la pantalla.</li>
 				<li>El botón <strong>EN / ES</strong> arriba cambia el idioma de la aplicación. El PDF siempre sale en inglés.</li>
 			</ul>
