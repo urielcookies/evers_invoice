@@ -1,9 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Test from '../components/Test';
+import Home from '../components/home/Home';
 ---
 
 <Layout>
-	<h1>Ever's Invoice</h1>
-	<Test client:only="react" />
+	<Home client:only="react" />
 </Layout>

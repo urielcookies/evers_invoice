@@ -1,0 +1,8 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SharedInvoiceView from '../components/view/SharedInvoiceView';
+---
+
+<Layout title="Shared invoice">
+	<SharedInvoiceView client:only="react" />
+</Layout>
