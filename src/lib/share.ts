@@ -13,7 +13,7 @@ export type ShareMode = 'view' | 'edit';
  * What goes in a share link. IDs are left out (they're long and don't compress)
  * and recreated on open. The logo is left out too — it would make links too long to text.
  */
-const sharedFieldSchema = z.object({ label: z.string(), value: z.string() });
+const sharedFieldSchema = z.object({ label: z.string(), value: z.string(), showLabel: z.boolean().optional() });
 
 const payloadSchema = z.object({
 	v: z.literal(1),
@@ -86,7 +86,7 @@ export interface SharedInvoice {
 
 export type ShareLinkResult = { status: 'none' } | { status: 'invalid' } | { status: 'ok'; shared: SharedInvoice };
 
-const stripIds = (fields: Field[]) => fields.map(({ label, value }) => ({ label, value }));
+const stripIds = (fields: Field[]) => fields.map(({ id: _id, ...field }) => field);
 const addIds = <T extends object>(items: T[]) => items.map((item) => ({ ...item, id: crypto.randomUUID() }));
 
 /** View-only links open the read-only page; editable links open the full invoice form. */

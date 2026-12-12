@@ -13,6 +13,8 @@ export const fieldSchema = z.object({
 	id: z.uuid(),
 	label: z.string(),
 	value: z.string(),
+	/** Print the name next to the value on the invoice. Unset = automatic (see `printsLabel`). */
+	showLabel: z.boolean().optional(),
 });
 
 /** A field name set up in Context; its value is filled in on each document. */

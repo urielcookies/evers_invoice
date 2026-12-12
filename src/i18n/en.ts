@@ -114,6 +114,10 @@ export const en = {
 	fields: {
 		remove: (label: string) => `Remove ${label || 'field'}`,
 		rename: (label: string) => `Rename ${label || 'field'}`,
+		headline: 'Headline',
+		headlineHint: 'Prints as the bold title on the invoice, without its name',
+		nameShown: (label: string) => `“${label || 'Field'}” prints on the invoice — tap to hide it`,
+		nameHidden: (label: string) => `“${label || 'Field'}” is hidden on the invoice — tap to show it`,
 	},
 
 	preview: {

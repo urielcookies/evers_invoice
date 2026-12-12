@@ -115,6 +115,10 @@ export const es: Messages = {
 	fields: {
 		remove: (label: string) => `Quitar ${label || 'campo'}`,
 		rename: (label: string) => `Cambiar nombre de ${label || 'campo'}`,
+		headline: 'Título',
+		headlineHint: 'Se imprime como título en negrita en la factura, sin su nombre',
+		nameShown: (label: string) => `“${label || 'Campo'}” se imprime en la factura — toque para ocultarlo`,
+		nameHidden: (label: string) => `“${label || 'Campo'}” está oculto en la factura — toque para mostrarlo`,
 	},
 
 	preview: {

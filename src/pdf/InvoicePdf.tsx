@@ -2,6 +2,7 @@ import { Document, Font, Image, Page, StyleSheet, Text, View } from '@react-pdf/
 import dayjs from 'dayjs';
 import { chunk } from 'lodash-es';
 import type { ContextOptions, Field, Invoice, Profile } from '../lib/db';
+import { printsLabel } from '../lib/fieldLabels';
 import { computeInvoiceTotals, formatMoney, lineTotal } from '../lib/totals';
 
 export type PrintableInvoice = Pick<
@@ -122,8 +123,6 @@ const styles = StyleSheet.create({
 	thankYou: { marginTop: 24, textAlign: 'center', fontSize: 10, color: COLORS.muted },
 });
 
-/** Labels that are obvious from the value itself; for these, only the value is printed. */
-const SELF_EXPLANATORY = /^(owner|name|contact|contact person|billing contact|phone|cell|mobile|tel|telephone|email|e-mail|address|street|website|web|site)$/i;
 
 const hasText = (value: string) => value.trim() !== '';
 const filled = (fields: Field[]) => fields.filter((field) => hasText(field.value));
@@ -137,7 +136,7 @@ const FieldLines = ({ fields }: { fields: Field[] }) => (
 	<>
 		{fields.map((field) => (
 			<Text key={field.id} style={styles.fieldLine}>
-				{SELF_EXPLANATORY.test(field.label.trim()) || !hasText(field.label) ? null : <Text style={styles.inlineLabel}>{`${field.label}  `}</Text>}
+				{printsLabel(field) ? <Text style={styles.inlineLabel}>{`${field.label}  `}</Text> : null}
 				{field.value}
 			</Text>
 		))}

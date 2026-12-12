@@ -13,6 +13,7 @@ import {
 	type FieldDefinition,
 } from '../../lib/db';
 import { resizeLogo } from '../../lib/image';
+import LabelToggle from '../invoice/LabelToggle';
 import AppProvider from '../app/AppProvider';
 import { useT } from '../../i18n/useT';
 import { useIsMobile } from '../app/useIsMobile';
@@ -108,7 +109,8 @@ const FieldListEditor = <T extends Row>({ description, rows, withValues, showErr
 						/>
 					) : null;
 				const actions = (
-					<Group gap={2} wrap="nowrap" pt={isMobile ? 0 : 4} justify={isMobile ? 'flex-end' : undefined}>
+					<Group gap={2} wrap="nowrap" pt={isMobile ? 0 : 4} justify={isMobile ? 'flex-end' : undefined} align="center">
+						{withValues && hasValue(row) && <LabelToggle field={row} onChange={(patch) => updateRow(row.id, patch)} />}
 						<ActionIcon variant="subtle" color="gray" size={iconSize} aria-label={t.common.moveUp} disabled={index === 0} onClick={() => onChange(moveItem(rows, index, index - 1))}>
 							<ArrowIcon direction="up" />
 						</ActionIcon>

@@ -61,6 +61,18 @@ export const createBlankInvoiceForm = (profile: Profile | null): InvoiceFormValu
 	};
 };
 
+/** The first Bill to / Project field is the locked headline, so it always has the standard name. */
+export const withStandardHeadlines = (values: InvoiceFormValues): InvoiceFormValues => {
+	const standard = createDefaultContext();
+	const rename = (fields: InvoiceFormValues['billTo'], label: string) =>
+		fields.map((field, index) => (index === 0 ? { ...field, label } : field));
+	return {
+		...values,
+		billTo: rename(values.billTo, standard.billTo[0]?.label ?? ''),
+		project: rename(values.project, standard.project[0]?.label ?? ''),
+	};
+};
+
 export const toPrintableInvoice = (values: InvoiceFormValues): PrintableInvoice => ({
 	number: values.number.trim(),
 	issueDate: values.issueDate,
@@ -124,7 +136,7 @@ export const loadDraft = (): InvoiceDraft | null => {
 		const raw = localStorage.getItem(DRAFT_KEY);
 		if (raw === null) return null;
 		const result = draftSchema.safeParse(JSON.parse(raw));
-		return result.success ? result.data : null;
+		return result.success ? { ...result.data, values: withStandardHeadlines(result.data.values) } : null;
 	} catch {
 		return null;
 	}

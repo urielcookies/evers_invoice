@@ -1,12 +1,17 @@
 import { useState } from 'react';
-import { ActionIcon, Button, Group, Stack, Text, TextInput } from '@mantine/core';
+import { ActionIcon, Badge, Box, Button, Group, Stack, Text, TextInput, Tooltip } from '@mantine/core';
 import { createField, type Field } from '../../lib/db';
 import { useT } from '../../i18n/useT';
 import { useIsMobile } from '../app/useIsMobile';
 import { PencilIcon, TrashIcon } from './icons';
+import LabelToggle from './LabelToggle';
 
 interface FieldRowProps {
 	field: Field;
+	/** The first filled-in field prints as the bold title, so its name never prints. */
+	isHeadline: boolean;
+	/** The first field (Company name / Job name) is always the title, so it can't be renamed or removed. */
+	isLocked: boolean;
 	startRenaming: boolean;
 	onChange: (patch: Partial<Field>) => void;
 	onRemove: () => void;
@@ -16,7 +21,7 @@ interface FieldRowProps {
  * The field name reads as a plain label (with ✏️ to rename), so it doesn't look like a second box
  * to fill in. Only the value is an input.
  */
-const FieldRow = ({ field, startRenaming, onChange, onRemove }: FieldRowProps) => {
+const FieldRow = ({ field, isHeadline, isLocked, startRenaming, onChange, onRemove }: FieldRowProps) => {
 	const { t } = useT();
 	const isMobile = useIsMobile();
 	const [isRenaming, setIsRenaming] = useState(startRenaming);
@@ -40,9 +45,20 @@ const FieldRow = ({ field, startRenaming, onChange, onRemove }: FieldRowProps) =
 			<Text size="sm" fw={500} c={field.label ? undefined : 'dimmed'} fs={field.label ? undefined : 'italic'}>
 				{field.label || t.common.fieldName}
 			</Text>
-			<ActionIcon variant="subtle" color="gray" size={isMobile ? 'lg' : 'sm'} aria-label={t.fields.rename(field.label)} onClick={() => setIsRenaming(true)}>
-				<PencilIcon />
-			</ActionIcon>
+			{!isLocked && (
+				<ActionIcon variant="subtle" color="gray" size={isMobile ? 'lg' : 'sm'} aria-label={t.fields.rename(field.label)} onClick={() => setIsRenaming(true)}>
+					<PencilIcon />
+				</ActionIcon>
+			)}
+			{isHeadline ? (
+				<Tooltip label={t.fields.headlineHint} multiline maw={260} withArrow events={{ hover: true, focus: true, touch: true }}>
+					<Badge variant="light" size="sm" ml={4} style={{ cursor: 'help' }}>
+						{t.fields.headline}
+					</Badge>
+				</Tooltip>
+			) : (
+				<LabelToggle field={field} onChange={onChange} />
+			)}
 		</Group>
 	);
 
@@ -56,9 +72,14 @@ const FieldRow = ({ field, startRenaming, onChange, onRemove }: FieldRowProps) =
 					onChange={(event) => onChange({ value: event.currentTarget.value })}
 					style={{ flex: 1 }}
 				/>
-				<ActionIcon variant="subtle" color="red" size={isMobile ? 'xl' : 'md'} aria-label={t.fields.remove(field.label)} onClick={onRemove}>
-					<TrashIcon />
-				</ActionIcon>
+				{isLocked ? (
+					// Keeps the value box the same width as the rows below
+					<Box w={isMobile ? 44 : 28} style={{ flexShrink: 0 }} />
+				) : (
+					<ActionIcon variant="subtle" color="red" size={isMobile ? 'xl' : 'md'} aria-label={t.fields.remove(field.label)} onClick={onRemove}>
+						<TrashIcon />
+					</ActionIcon>
+				)}
 			</Group>
 		</Stack>
 	);
@@ -85,12 +106,18 @@ const FieldValuesEditor = ({ fields, onChange }: FieldValuesEditorProps) => {
 		onChange([...fields, field]);
 	};
 
+	// Same rule as the PDF: the first field with a value is the bold title
+	const firstFilled = fields.findIndex((field) => field.value.trim() !== '');
+	const headlineIndex = firstFilled === -1 ? 0 : firstFilled;
+
 	return (
 		<Stack gap="md">
-			{fields.map((field) => (
+			{fields.map((field, index) => (
 				<FieldRow
 					key={field.id}
 					field={field}
+					isHeadline={index === headlineIndex}
+					isLocked={index === 0}
 					startRenaming={field.id === newFieldId}
 					onChange={(patch) => updateField(field.id, patch)}
 					onRemove={() => onChange(fields.filter((item) => item.id !== field.id))}

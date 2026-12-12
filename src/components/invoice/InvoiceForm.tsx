@@ -17,6 +17,7 @@ import {
 	type FormProblem,
 	type InvoiceDraft,
 	type InvoiceFormValues,
+	withStandardHeadlines,
 } from '../../lib/invoiceForm';
 import { renderInvoicePdf } from '../../lib/pdf';
 import { businessFromContext, toPdfProfile, type SharedBusiness } from '../../lib/share';
@@ -155,7 +156,7 @@ const InvoiceForm = () => {
 	};
 
 	const importShared = (shared: InvoiceFormValues, override: SharedBusiness | null) => {
-		setValues(shared);
+		setValues(withStandardHeadlines(shared));
 		setSavedId(null);
 		setBusinessOverride(override);
 		setFormError('');
