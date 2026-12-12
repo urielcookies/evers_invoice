@@ -112,14 +112,13 @@ export const fromPrintableInvoice = (invoice: PrintableInvoice): InvoiceFormValu
 
 /** Which field blocks creating the PDF. Each screen shows its own (translated) message for it. */
 export interface FormProblem {
-	field: 'number' | 'issueDate' | 'dueDate' | 'lineItems';
+	field: 'number' | 'issueDate' | 'lineItems';
 }
 
 /** The first thing that blocks creating the PDF — or null when it's ready. */
 export const findFormProblem = (values: InvoiceFormValues): FormProblem | null => {
 	if (values.number.trim() === '') return { field: 'number' };
 	if (values.issueDate === '') return { field: 'issueDate' };
-	if (values.dueDate === '') return { field: 'dueDate' };
 	if (!values.lineItems.some((item) => item.description.trim() !== '')) return { field: 'lineItems' };
 	return null;
 };

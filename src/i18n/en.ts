@@ -101,7 +101,6 @@ export const en = {
 	problems: {
 		number: 'Add an invoice number.',
 		issueDate: 'Pick the invoice date.',
-		dueDate: 'Pick the due date.',
 		lineItems: 'Describe at least one line item, e.g. "Stucco repair".',
 	},
 

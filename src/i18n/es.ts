@@ -102,7 +102,6 @@ export const es: Messages = {
 	problems: {
 		number: 'Escriba el número de factura.',
 		issueDate: 'Elija la fecha de la factura.',
-		dueDate: 'Elija la fecha de vencimiento.',
 		lineItems: 'Describa al menos un concepto, p. ej. "Reparación de estuco".',
 	},
 

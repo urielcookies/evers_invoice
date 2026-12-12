@@ -281,8 +281,7 @@ const InvoiceForm = () => {
 					/>
 					<DateInput
 						label={t.form.dueDate}
-						data-field="dueDate"
-						error={problemFor('dueDate')}
+						clearable
 						valueFormat={t.dateFormat}
 						value={values.dueDate || null}
 						onChange={(value) => set('dueDate', value ?? '')}

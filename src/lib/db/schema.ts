@@ -116,7 +116,7 @@ export const estimateSchema = documentBaseSchema.extend({
 export const invoiceSchema = documentBaseSchema.extend({
 	type: z.literal('invoice'),
 	status: z.enum(['draft', 'sent', 'paid']),
-	dueDate: isoDate,
+	dueDate: isoDate.or(z.literal('')),
 	/** Sales tax % applied to the subtotal; the dollar amount is always calculated. */
 	taxRate: z.number().min(0).max(100),
 	otherCharges: cents,
