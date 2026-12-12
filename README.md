@@ -1,4 +1,4 @@
-# Ever's Invoice
+# EversInvoice
 
 A simple invoice maker that runs in your browser and creates professional PDF invoices. Built with Astro.
 

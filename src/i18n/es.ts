@@ -175,6 +175,6 @@ export const es: Messages = {
 		frameTitle: 'Factura',
 		brokenTitle: 'Este enlace no funciona',
 		brokenBody: 'Puede que se haya cortado al enviarlo. Pídale a quien lo envió que lo comparta otra vez.',
-		goHome: 'Ir a Ever’s Invoice',
+		goHome: 'Ir a EversInvoice',
 	},
 };

@@ -19,7 +19,7 @@ export const createBackup = (): string =>
 /** Saves a backup file through the browser's normal download flow. */
 export const downloadBackup = () => {
 	const blob = new Blob([createBackup()], { type: 'application/json' });
-	downloadBlob(blob, `evers-invoice-backup-${today()}.json`);
+	downloadBlob(blob, `EversInvoice-backup-${today()}.json`);
 };
 
 /** Checks a backup file without changing anything. Throws `BackupError` with a readable message. */
@@ -32,7 +32,7 @@ export const parseBackup = (json: string): Db => {
 	}
 
 	if (typeof data !== 'object' || data === null || (data as { app?: unknown }).app !== BACKUP_APP) {
-		throw new BackupError("This file is not an Ever's Invoice backup.");
+		throw new BackupError("This file is not an EversInvoice backup.");
 	}
 
 	const result = dbSchema.safeParse(migrate((data as { db?: unknown }).db));

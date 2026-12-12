@@ -185,7 +185,7 @@ const InvoicePdf = ({ invoice, profile, business, options }: InvoicePdfProps) =>
 	const showTax = options.showTax && invoice.taxRate > 0;
 
 	return (
-		<Document title={documentTitle} author={businessName} creator="Ever's Invoice" producer="Ever's Invoice">
+		<Document title={documentTitle} author={businessName} creator="EversInvoice" producer="EversInvoice">
 			<Page size="LETTER" style={styles.page}>
 				{/* Fixed elements repeat on every page; declared first so they render reliably */}
 				<View style={styles.footer} fixed>

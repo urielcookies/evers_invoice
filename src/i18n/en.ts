@@ -174,7 +174,7 @@ export const en = {
 		frameTitle: 'Invoice',
 		brokenTitle: 'This link doesn’t work',
 		brokenBody: 'It may have been cut off when it was sent. Ask the sender to share it again.',
-		goHome: 'Go to Ever’s Invoice',
+		goHome: 'Go to EversInvoice',
 	},
 };
 
