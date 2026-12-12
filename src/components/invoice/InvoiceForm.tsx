@@ -395,17 +395,19 @@ const InvoiceForm = () => {
 					</Paper>
 				</>
 			) : (
-				<Group justify="flex-end" gap="sm">
-					<Box mr="auto">{messages}</Box>
-					<Button variant="default" onClick={openShare}>
-						{t.form.share}
-					</Button>
-					<Button variant="default" onClick={openPreview}>
-						{t.form.preview}
-					</Button>
-					<Button onClick={download} loading={isDownloading} color={justSaved ? 'teal' : undefined} leftSection={justSaved ? <CheckIcon /> : undefined}>
-						{justSaved ? t.form.saved : t.form.downloadPdf}
-					</Button>
+				<Group justify="space-between" align="center" gap="lg" wrap="nowrap">
+					<Box style={{ flex: 1, minWidth: 0 }}>{messages}</Box>
+					<Group gap="sm" wrap="nowrap" style={{ flexShrink: 0 }}>
+						<Button variant="default" onClick={openShare}>
+							{t.form.share}
+						</Button>
+						<Button variant="default" onClick={openPreview}>
+							{t.form.preview}
+						</Button>
+						<Button onClick={download} loading={isDownloading} color={justSaved ? 'teal' : undefined} leftSection={justSaved ? <CheckIcon /> : undefined}>
+							{justSaved ? t.form.saved : t.form.downloadPdf}
+						</Button>
+					</Group>
 				</Group>
 			)}
 
