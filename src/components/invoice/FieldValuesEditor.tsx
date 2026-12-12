@@ -1,8 +1,68 @@
-import { ActionIcon, Button, Group, Stack, TextInput } from '@mantine/core';
+import { useState } from 'react';
+import { ActionIcon, Button, Group, Stack, Text, TextInput } from '@mantine/core';
 import { createField, type Field } from '../../lib/db';
 import { useT } from '../../i18n/useT';
 import { useIsMobile } from '../app/useIsMobile';
-import { TrashIcon } from './icons';
+import { PencilIcon, TrashIcon } from './icons';
+
+interface FieldRowProps {
+	field: Field;
+	startRenaming: boolean;
+	onChange: (patch: Partial<Field>) => void;
+	onRemove: () => void;
+}
+
+/**
+ * The field name reads as a plain label (with ✏️ to rename), so it doesn't look like a second box
+ * to fill in. Only the value is an input.
+ */
+const FieldRow = ({ field, startRenaming, onChange, onRemove }: FieldRowProps) => {
+	const { t } = useT();
+	const isMobile = useIsMobile();
+	const [isRenaming, setIsRenaming] = useState(startRenaming);
+
+	const label = isRenaming ? (
+		<TextInput
+			size="xs"
+			autoFocus
+			aria-label={t.common.fieldName}
+			placeholder={t.common.fieldName}
+			value={field.label}
+			onChange={(event) => onChange({ label: event.currentTarget.value })}
+			onBlur={() => setIsRenaming(false)}
+			onKeyDown={(event) => {
+				if (event.key === 'Enter') event.currentTarget.blur();
+			}}
+			maw={240}
+		/>
+	) : (
+		<Group gap={2} wrap="nowrap">
+			<Text size="sm" fw={500} c={field.label ? undefined : 'dimmed'} fs={field.label ? undefined : 'italic'}>
+				{field.label || t.common.fieldName}
+			</Text>
+			<ActionIcon variant="subtle" color="gray" size={isMobile ? 'lg' : 'sm'} aria-label={t.fields.rename(field.label)} onClick={() => setIsRenaming(true)}>
+				<PencilIcon />
+			</ActionIcon>
+		</Group>
+	);
+
+	return (
+		<Stack gap={4}>
+			{label}
+			<Group gap="xs" wrap="nowrap">
+				<TextInput
+					aria-label={field.label || t.common.value}
+					value={field.value}
+					onChange={(event) => onChange({ value: event.currentTarget.value })}
+					style={{ flex: 1 }}
+				/>
+				<ActionIcon variant="subtle" color="red" size={isMobile ? 'xl' : 'md'} aria-label={t.fields.remove(field.label)} onClick={onRemove}>
+					<TrashIcon />
+				</ActionIcon>
+			</Group>
+		</Stack>
+	);
+};
 
 interface FieldValuesEditorProps {
 	fields: Field[];
@@ -11,68 +71,32 @@ interface FieldValuesEditorProps {
 
 /** Bill to / Project rows. Field names can be renamed, removed or added for just this invoice. */
 const FieldValuesEditor = ({ fields, onChange }: FieldValuesEditorProps) => {
-	const isMobile = useIsMobile();
 	const { t } = useT();
+	// A field added with "+ Add field" opens straight into naming it
+	const [newFieldId, setNewFieldId] = useState<string | null>(null);
 
 	const updateField = (id: string, patch: Partial<Field>) => {
 		onChange(fields.map((field) => (field.id === id ? { ...field, ...patch } : field)));
 	};
 
-	return (
-		<Stack gap={isMobile ? 'md' : 'xs'}>
-			{fields.map((field) => {
-				const nameInput = (
-					<TextInput
-						aria-label={t.common.fieldName}
-						placeholder={t.common.fieldName}
-						variant="filled"
-						size={isMobile ? 'xs' : 'sm'}
-						value={field.label}
-						onChange={(event) => updateField(field.id, { label: event.currentTarget.value })}
-						w={isMobile ? '100%' : 160}
-						style={{ flexShrink: 0 }}
-					/>
-				);
-				const valueInput = (
-					<TextInput
-						aria-label={field.label || t.common.value}
-						placeholder={field.label}
-						value={field.value}
-						onChange={(event) => updateField(field.id, { value: event.currentTarget.value })}
-						style={{ flex: 1 }}
-					/>
-				);
-				const removeButton = (
-					<ActionIcon
-						variant="subtle"
-						color="red"
-						size={isMobile ? 'xl' : 'md'}
-						mt={isMobile ? 0 : 4}
-						aria-label={t.fields.remove(field.label)}
-						onClick={() => onChange(fields.filter((item) => item.id !== field.id))}
-					>
-						<TrashIcon />
-					</ActionIcon>
-				);
+	const addField = () => {
+		const field = createField();
+		setNewFieldId(field.id);
+		onChange([...fields, field]);
+	};
 
-				// Phones: the name sits above the value, so the value gets the full width
-				return isMobile ? (
-					<Stack key={field.id} gap={4}>
-						{nameInput}
-						<Group gap="xs" wrap="nowrap">
-							{valueInput}
-							{removeButton}
-						</Group>
-					</Stack>
-				) : (
-					<Group key={field.id} gap="xs" wrap="nowrap" align="flex-start">
-						{nameInput}
-						{valueInput}
-						{removeButton}
-					</Group>
-				);
-			})}
-			<Button variant="subtle" size="xs" onClick={() => onChange([...fields, createField()])} style={{ alignSelf: 'flex-start' }}>
+	return (
+		<Stack gap="md">
+			{fields.map((field) => (
+				<FieldRow
+					key={field.id}
+					field={field}
+					startRenaming={field.id === newFieldId}
+					onChange={(patch) => updateField(field.id, patch)}
+					onRemove={() => onChange(fields.filter((item) => item.id !== field.id))}
+				/>
+			))}
+			<Button variant="subtle" size="xs" onClick={addField} style={{ alignSelf: 'flex-start' }}>
 				{t.common.addField}
 			</Button>
 		</Stack>

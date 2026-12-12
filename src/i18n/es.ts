@@ -114,6 +114,7 @@ export const es: Messages = {
 
 	fields: {
 		remove: (label: string) => `Quitar ${label || 'campo'}`,
+		rename: (label: string) => `Cambiar nombre de ${label || 'campo'}`,
 	},
 
 	preview: {

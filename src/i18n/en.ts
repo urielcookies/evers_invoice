@@ -113,6 +113,7 @@ export const en = {
 
 	fields: {
 		remove: (label: string) => `Remove ${label || 'field'}`,
+		rename: (label: string) => `Rename ${label || 'field'}`,
 	},
 
 	preview: {
