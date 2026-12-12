@@ -22,6 +22,7 @@ import { renderInvoicePdf } from '../../lib/pdf';
 import { businessFromContext, toPdfProfile, type SharedBusiness } from '../../lib/share';
 import { createSampleInvoice } from '../../lib/sampleInvoice';
 import { computeInvoiceTotals, formatMoney } from '../../lib/totals';
+import { useT } from '../../i18n/useT';
 import { useIsMobile } from '../app/useIsMobile';
 import FieldValuesEditor from './FieldValuesEditor';
 import { DotsIcon, ShareIcon } from './icons';
@@ -53,6 +54,7 @@ const InvoiceForm = () => {
 	const context = useContextSettings();
 	const profile = useProfile();
 	const isMobile = useIsMobile();
+	const { t } = useT();
 	const [initialDraft] = useState(loadDraft);
 	const [values, setValues] = useState<InvoiceFormValues>(() => initialDraft?.values ?? createBlankInvoiceForm(profile, context));
 	const [savedId, setSavedId] = useState<string | null>(initialDraft?.savedId ?? null);
@@ -62,7 +64,7 @@ const InvoiceForm = () => {
 	const [problem, setProblem] = useState<FormProblem | null>(null);
 	const detailsRef = useRef<HTMLDivElement>(null);
 	const lineItemsRef = useRef<HTMLDivElement>(null);
-	const problemFor = (field: FormProblem['field']) => (problem?.field === field ? problem.message : undefined);
+	const problemFor = (field: FormProblem['field']) => (problem?.field === field ? t.problems[field] : undefined);
 	const [status, setStatus] = useState('');
 	const [isDownloading, setIsDownloading] = useState(false);
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -99,7 +101,7 @@ const InvoiceForm = () => {
 	const checkReady = (): boolean => {
 		const found = findFormProblem(values);
 		setProblem(found);
-		setFormError(found?.message ?? '');
+		setFormError(found ? t.problems[found.field] : '');
 		if (found) {
 			const section = found.field === 'lineItems' ? lineItemsRef.current : detailsRef.current;
 			section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -122,7 +124,7 @@ const InvoiceForm = () => {
 				setTimeout(() => URL.revokeObjectURL(url), 60_000);
 			} catch {
 				tab.close();
-				setFormError('The PDF could not be created. Please try again.');
+				setFormError(t.common.pdfFailed);
 			}
 			return;
 		}
@@ -133,7 +135,7 @@ const InvoiceForm = () => {
 		try {
 			setPreviewBlob(await renderInvoicePdf(pdfProps()));
 		} catch {
-			setPreviewError('The PDF could not be created. Please try again.');
+			setPreviewError(t.common.pdfFailed);
 		}
 	};
 
@@ -155,9 +157,9 @@ const InvoiceForm = () => {
 			setValues((current) => ({ ...current, number: saved.number }));
 			const blob = await renderInvoicePdf(pdfProps(saved.number));
 			downloadBlob(blob, invoiceFileName(saved.number, values.billTo));
-			setStatus(`Saved as ${saved.number} and downloaded.`);
+			setStatus(t.form.savedAs(saved.number));
 		} catch (error) {
-			setFormError(error instanceof StorageFullError ? error.message : 'Something went wrong while saving. Please try again.');
+			setFormError(error instanceof StorageFullError ? t.common.storageFull : t.common.saveFailed);
 		} finally {
 			setIsDownloading(false);
 		}
@@ -172,7 +174,7 @@ const InvoiceForm = () => {
 		setSavedId(null);
 		setBusinessOverride(override);
 		setFormError('');
-		setStatus('Shared invoice opened. Make any changes, then download.');
+		setStatus(t.form.sharedOpened);
 	};
 
 	const startNewInvoice = () => {
@@ -223,28 +225,28 @@ const InvoiceForm = () => {
 			<Group justify="space-between" align="center">
 				<Group gap="sm">
 					<Title order={2} size="h3">
-						Invoice
+						{t.form.title}
 					</Title>
 					{savedId && (
 						<Badge variant="light" color="teal">
-							Saved
+							{t.form.saved}
 						</Badge>
 					)}
 				</Group>
 				<Group gap="xs">
 					<Button variant="default" size={isMobile ? 'sm' : 'xs'} onClick={() => setIsConfirmingNew(true)}>
-						New invoice
+						{t.form.newInvoice}
 					</Button>
 					<Menu position="bottom-end" shadow="md">
 						<Menu.Target>
-							<ActionIcon variant="subtle" color="gray" size={isMobile ? 'xl' : 'lg'} aria-label="More options">
+							<ActionIcon variant="subtle" color="gray" size={isMobile ? 'xl' : 'lg'} aria-label={t.form.moreOptions}>
 								<DotsIcon />
 							</ActionIcon>
 						</Menu.Target>
 						<Menu.Dropdown>
-							<Menu.Label>Temporary — for testing</Menu.Label>
-							<Menu.Item onClick={fillSample}>Fill with sample data</Menu.Item>
-							<Menu.Item onClick={clearData}>Clear data</Menu.Item>
+							<Menu.Label>{t.common.testingMenuLabel}</Menu.Label>
+							<Menu.Item onClick={fillSample}>{t.common.fillSample}</Menu.Item>
+							<Menu.Item onClick={clearData}>{t.common.clearData}</Menu.Item>
 						</Menu.Dropdown>
 					</Menu>
 				</Group>
@@ -253,38 +255,36 @@ const InvoiceForm = () => {
 			{businessOverride && (
 				<Alert variant="light" color="blue" radius="md">
 					<Group justify="space-between" gap="sm">
-						<Text size="sm">
-							This invoice uses business details from <b>{businessOverride.name || 'the sender'}</b>. Your Business context isn’t changed.
-						</Text>
+						<Text size="sm">{t.form.overrideNotice(businessOverride.name || t.form.overrideSender)}</Text>
 						<Button variant="subtle" size="xs" onClick={() => setBusinessOverride(null)}>
-							Use mine instead
+							{t.form.useMine}
 						</Button>
 					</Group>
 				</Alert>
 			)}
 
-			<Section title="Invoice details" ref={detailsRef}>
+			<Section title={t.form.invoiceDetails} ref={detailsRef}>
 				<SimpleGrid cols={{ base: 1, sm: 3 }}>
 					<TextInput
-						label="Invoice #"
+						label={t.form.invoiceNumber}
 						data-field="number"
 						error={problemFor('number')}
 						value={values.number}
 						onChange={(event) => set('number', event.currentTarget.value)}
 					/>
 					<DateInput
-						label="Invoice date"
+						label={t.form.invoiceDate}
 						data-field="issueDate"
 						error={problemFor('issueDate')}
-						valueFormat="MMM D, YYYY"
+						valueFormat={t.dateFormat}
 						value={values.issueDate || null}
 						onChange={(value) => set('issueDate', value ?? '')}
 					/>
 					<DateInput
-						label="Due date"
+						label={t.form.dueDate}
 						data-field="dueDate"
 						error={problemFor('dueDate')}
-						valueFormat="MMM D, YYYY"
+						valueFormat={t.dateFormat}
 						value={values.dueDate || null}
 						onChange={(value) => set('dueDate', value ?? '')}
 					/>
@@ -292,33 +292,33 @@ const InvoiceForm = () => {
 			</Section>
 
 			<SimpleGrid cols={{ base: 1, md: 2 }}>
-				<Section title="Bill to">
+				<Section title={t.form.billTo}>
 					<FieldValuesEditor fields={values.billTo} onChange={(fields) => set('billTo', fields)} />
 				</Section>
-				<Section title="Project">
+				<Section title={t.form.project}>
 					<FieldValuesEditor fields={values.project} onChange={(fields) => set('project', fields)} />
 				</Section>
 			</SimpleGrid>
 
-			<Section title="Line items" ref={lineItemsRef}>
+			<Section title={t.form.lineItems} ref={lineItemsRef}>
 				<LineItemsEditor items={values.lineItems} showUnit={options.showUnit} error={problemFor('lineItems')} onChange={(items) => set('lineItems', items)} />
 			</Section>
 
 			<SimpleGrid cols={{ base: 1, md: 2 }}>
-				<Section title="Terms & notes">
+				<Section title={t.form.termsAndNotes}>
 					<Stack gap="sm">
-						<Textarea label="Payment terms" autosize minRows={2} value={values.terms} onChange={(event) => set('terms', event.currentTarget.value)} />
-						<Textarea label="Notes" placeholder="Anything else the client should know" autosize minRows={2} value={values.notes} onChange={(event) => set('notes', event.currentTarget.value)} />
+						<Textarea label={t.form.paymentTerms} autosize minRows={2} value={values.terms} onChange={(event) => set('terms', event.currentTarget.value)} />
+						<Textarea label={t.form.notes} placeholder={t.form.notesPlaceholder} autosize minRows={2} value={values.notes} onChange={(event) => set('notes', event.currentTarget.value)} />
 					</Stack>
 				</Section>
 
-				<Section title="Totals">
+				<Section title={t.form.totals}>
 					<Stack gap="sm">
 						{(options.showTax || options.showDeposit) && (
 							<SimpleGrid cols={2}>
 								{options.showTax && (
 									<NumberField
-										label="Tax rate"
+										label={t.form.taxRate}
 										suffix="%"
 										min={0}
 										max={100}
@@ -330,7 +330,7 @@ const InvoiceForm = () => {
 								)}
 								{options.showDeposit && (
 									<NumberField
-										label="Deposit received"
+										label={t.form.depositReceived}
 										prefix="$"
 										min={0}
 										decimalScale={2}
@@ -344,13 +344,13 @@ const InvoiceForm = () => {
 							</SimpleGrid>
 						)}
 						<Divider />
-						<SummaryRow label="Subtotal" value={formatMoney(totals.subtotal)} />
-						{options.showTax && <SummaryRow label={`Sales tax (${values.taxRate}%)`} value={formatMoney(totals.tax)} />}
-						<SummaryRow label="Total" value={formatMoney(totals.total)} strong />
-						{options.showDeposit && totals.paid > 0 && <SummaryRow label="Deposit received" value={`-${formatMoney(totals.paid)}`} />}
+						<SummaryRow label={t.form.subtotal} value={formatMoney(totals.subtotal)} />
+						{options.showTax && <SummaryRow label={t.form.salesTax(values.taxRate)} value={formatMoney(totals.tax)} />}
+						<SummaryRow label={t.form.total} value={formatMoney(totals.total)} strong />
+						{options.showDeposit && totals.paid > 0 && <SummaryRow label={t.form.depositReceived} value={`-${formatMoney(totals.paid)}`} />}
 						<Paper bg="var(--mantine-primary-color-filled)" c="white" p="sm" radius="sm">
 							<Group justify="space-between">
-								<Text fw={700}>Balance due</Text>
+								<Text fw={700}>{t.form.balanceDue}</Text>
 								<Text fw={700}>{formatMoney(totals.balanceDue)}</Text>
 							</Group>
 						</Paper>
@@ -381,21 +381,21 @@ const InvoiceForm = () => {
 						<Group justify="space-between" wrap="nowrap" gap="sm">
 							<Box>
 								<Text size="xs" c="dimmed">
-									Balance due
+									{t.form.balanceDue}
 								</Text>
 								<Text fw={700} size="lg">
 									{formatMoney(totals.balanceDue)}
 								</Text>
 							</Box>
 							<Group gap="xs" wrap="nowrap">
-								<ActionIcon variant="default" size={42} aria-label="Share" onClick={openShare}>
+								<ActionIcon variant="default" size={42} aria-label={t.form.share} onClick={openShare}>
 									<ShareIcon />
 								</ActionIcon>
 								<Button variant="default" h={42} px="sm" onClick={openPreview}>
-									Preview
+									{t.form.preview}
 								</Button>
 								<Button h={42} px="sm" onClick={download} loading={isDownloading}>
-									Download
+									{t.form.download}
 								</Button>
 							</Group>
 						</Group>
@@ -405,13 +405,13 @@ const InvoiceForm = () => {
 				<Group justify="flex-end" gap="sm">
 					<Box mr="auto">{messages}</Box>
 					<Button variant="default" onClick={openShare}>
-						Share
+						{t.form.share}
 					</Button>
 					<Button variant="default" onClick={openPreview}>
-						Preview
+						{t.form.preview}
 					</Button>
 					<Button onClick={download} loading={isDownloading}>
-						Download PDF
+						{t.form.downloadPdf}
 					</Button>
 				</Group>
 			)}
@@ -433,22 +433,20 @@ const InvoiceForm = () => {
 			<SharedInvoiceImport
 				existingDraft={initialDraft}
 				onImport={importShared}
-				onInvalidLink={() => setFormError('That shared link is incomplete or damaged. Ask the sender to share it again.')}
+				onInvalidLink={() => setFormError(t.form.invalidLink)}
 			/>
 
-			<Modal opened={isConfirmingNew} onClose={() => setIsConfirmingNew(false)} title="Start a new invoice?" centered>
+			<Modal opened={isConfirmingNew} onClose={() => setIsConfirmingNew(false)} title={t.form.newTitle} centered>
 				<Stack gap="md">
 					<Text size="sm">
-						{savedId
-							? 'This invoice is saved. The form will be cleared for the next one.'
-							: "This invoice hasn't been downloaded yet. Clearing the form will lose what you've entered."}
+						{savedId ? t.form.newSaved : t.form.newUnsaved}
 					</Text>
 					<Group justify="flex-end" gap="sm">
 						<Button variant="subtle" color="gray" onClick={() => setIsConfirmingNew(false)}>
-							Cancel
+							{t.common.cancel}
 						</Button>
 						<Button color={savedId ? undefined : 'red'} onClick={startNewInvoice}>
-							Clear form
+							{t.form.clearForm}
 						</Button>
 					</Group>
 				</Stack>

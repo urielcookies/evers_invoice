@@ -4,12 +4,14 @@ import AppProvider from '../app/AppProvider';
 import { downloadBlob, invoiceFileName } from '../../lib/download';
 import { toPrintableInvoice } from '../../lib/invoiceForm';
 import { renderInvoicePdf } from '../../lib/pdf';
-import { readShareHash, toPdfProfile, type SharedInvoice } from '../../lib/share';
+import { applySharedLanguage, readShareHash, toPdfProfile, type SharedInvoice } from '../../lib/share';
+import { useT } from '../../i18n/useT';
 
 type ViewState = { status: 'loading' } | { status: 'invalid' } | { status: 'ready'; shared: SharedInvoice; blob: Blob; url: string };
 
 /** Read-only page for "View only" share links: the PDF and a download button, nothing else. */
 const SharedInvoiceContent = () => {
+	const { t } = useT();
 	const [state, setState] = useState<ViewState>({ status: 'loading' });
 
 	useEffect(() => {
@@ -20,6 +22,7 @@ const SharedInvoiceContent = () => {
 		}
 
 		const { shared } = result;
+		applySharedLanguage(shared);
 		let objectUrl = '';
 		renderInvoicePdf({
 			invoice: toPrintableInvoice(shared.values),
@@ -51,17 +54,17 @@ const SharedInvoiceContent = () => {
 			<Paper withBorder p="xl" radius="md">
 				<Stack gap="sm" align="flex-start">
 					<Title order={2} size="h3">
-						This link doesn’t work
+						{t.view.brokenTitle}
 					</Title>
-					<Text c="dimmed">It may have been cut off when it was sent. Ask the sender to share it again.</Text>
-					<Anchor href="/">Go to Ever’s Invoice</Anchor>
+					<Text c="dimmed">{t.view.brokenBody}</Text>
+					<Anchor href="/">{t.view.goHome}</Anchor>
 				</Stack>
 			</Paper>
 		);
 	}
 
 	const { shared, blob, url } = state;
-	const title = [shared.business.name, `Invoice ${shared.values.number}`].filter(Boolean).join(' · ');
+	const title = [shared.business.name, t.view.invoiceTitle(shared.values.number)].filter(Boolean).join(' · ');
 
 	return (
 		<Stack gap="md">
@@ -71,14 +74,14 @@ const SharedInvoiceContent = () => {
 				</Title>
 				<Group gap="sm">
 					<Button variant="default" component="a" href={url} target="_blank" rel="noopener">
-						Open PDF
+						{t.view.openPdf}
 					</Button>
-					<Button onClick={() => downloadBlob(blob, invoiceFileName(shared.values.number, shared.values.billTo))}>Download PDF</Button>
+					<Button onClick={() => downloadBlob(blob, invoiceFileName(shared.values.number, shared.values.billTo))}>{t.form.downloadPdf}</Button>
 				</Group>
 			</Group>
-			<iframe src={`${url}#toolbar=0&navpanes=0`} title="Invoice" style={{ width: '100%', height: '80vh', border: 0, borderRadius: 8, background: '#fff' }} />
+			<iframe src={`${url}#toolbar=0&navpanes=0`} title={t.view.frameTitle} style={{ width: '100%', height: '80vh', border: 0, borderRadius: 8, background: '#fff' }} />
 			<Text size="xs" c="dimmed">
-				Can’t see the invoice above on your phone? Tap “Open PDF”.
+				{t.view.phoneHint}
 			</Text>
 		</Stack>
 	);

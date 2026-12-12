@@ -1,0 +1,149 @@
+---
+// First-visit language choice. Plain HTML + a small script (no React), so it works on every page.
+---
+
+<dialog class="language-prompt" id="language-prompt" aria-labelledby="language-prompt-title">
+	<div class="content">
+		<span class="mark" aria-hidden="true">
+			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+				<circle cx="12" cy="12" r="10" />
+				<path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+			</svg>
+		</span>
+		<h2 id="language-prompt-title">
+			Choose your language
+			<span class="subtitle">Elija su idioma</span>
+		</h2>
+		<p>You can change it anytime with the button at the top.<br />Puede cambiarlo cuando quiera con el botón de arriba.</p>
+		<div class="choices">
+			<button type="button" class="choice" data-language="en">English</button>
+			<button type="button" class="choice" data-language="es">Español</button>
+		</div>
+	</div>
+</dialog>
+
+<script>
+	const LANG_KEY = 'evers_invoice:lang';
+	const dialog = document.getElementById('language-prompt') as HTMLDialogElement | null;
+
+	const hasSavedLanguage = () => {
+		try {
+			const saved = localStorage.getItem(LANG_KEY);
+			return saved === 'en' || saved === 'es';
+		} catch {
+			// Storage blocked: asking every visit would be annoying, so don't ask at all
+			return true;
+		}
+	};
+
+	// A share link sets the language itself (when it carries one), so don't ask on top of it
+	const isShareLink = window.location.hash.startsWith('#invoice=');
+
+	if (dialog && !hasSavedLanguage() && !isShareLink) {
+		dialog.showModal();
+		// A choice is required: Escape shouldn't close it without one
+		dialog.addEventListener('cancel', (event) => event.preventDefault());
+
+		dialog.querySelectorAll<HTMLButtonElement>('[data-language]').forEach((button) => {
+			button.addEventListener('click', () => {
+				const language = button.dataset.language === 'es' ? 'es' : 'en';
+				document.documentElement.dataset.lang = language;
+				document.documentElement.lang = language;
+				try {
+					localStorage.setItem(LANG_KEY, language);
+				} catch {
+					// Storage blocked — the choice still applies for this visit
+				}
+				dialog.close();
+			});
+		});
+	}
+</script>
+
+<style>
+	.language-prompt {
+		width: min(400px, calc(100vw - 32px));
+		padding: 0;
+		border: 1px solid var(--color-border);
+		border-radius: 16px;
+		background: var(--color-surface);
+		color: var(--color-text);
+		box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+	}
+
+	.language-prompt::backdrop {
+		background: rgba(0, 0, 0, 0.55);
+		backdrop-filter: blur(2px);
+	}
+
+	.content {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12px;
+		padding: 28px 24px 24px;
+		text-align: center;
+	}
+
+	.mark {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 12px;
+		background: var(--color-accent-soft);
+		color: var(--color-accent);
+	}
+
+	h2 {
+		margin: 4px 0 0;
+		font-size: 1.25rem;
+	}
+
+	.subtitle {
+		display: block;
+		margin-top: 2px;
+		font-size: 1rem;
+		font-weight: 500;
+		color: var(--color-text-muted);
+	}
+
+	p {
+		margin: 0;
+		font-size: 0.8125rem;
+		line-height: 1.5;
+		color: var(--color-text-muted);
+	}
+
+	.choices {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+		width: 100%;
+		margin-top: 8px;
+	}
+
+	.choice {
+		min-height: 52px;
+		border: 1px solid var(--color-border);
+		border-radius: 12px;
+		background: var(--color-bg);
+		color: var(--color-text);
+		font: inherit;
+		font-size: 1.0625rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition:
+			border-color 0.15s,
+			background-color 0.15s,
+			color 0.15s;
+	}
+
+	.choice:hover,
+	.choice:focus-visible {
+		border-color: var(--color-accent);
+		background: var(--color-accent-soft);
+		color: var(--color-accent);
+		outline: none;
+	}
+</style>

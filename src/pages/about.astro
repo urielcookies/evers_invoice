@@ -2,8 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="About">
-	<article class="about">
+<Layout title="About" titleEs="Acerca de">
+	<article class="about lang-en">
 		<header class="intro">
 			<h1>About Ever's Invoice</h1>
 			<p class="lead">
@@ -21,7 +21,7 @@ import Layout from '../layouts/Layout.astro';
 				<li><strong>Automatic invoice numbers</strong> like INV-2026-001, INV-2026-002, and so on.</li>
 				<li><strong>Your own fields</strong> — rename, remove or add fields so the invoice fits the way you work.</li>
 				<li><strong>Share by link</strong> — send an invoice by text or email, as view-only or editable.</li>
-				<li><strong>Works on phones</strong>, with light and dark mode.</li>
+				<li><strong>Works on phones</strong>, with light and dark mode, in English or Spanish.</li>
 			</ul>
 		</section>
 
@@ -31,7 +31,7 @@ import Layout from '../layouts/Layout.astro';
 				<li>
 					<h3>Set up your business once</h3>
 					<p>
-						On the home page, tap <strong>Business context</strong>. Add your business name, an optional tagline and logo, and any details you
+						On the home page, tap <strong>Business profile</strong>. Add your business name, an optional tagline and logo, and any details you
 						want on every invoice — phone, email, address, license number, or anything else. Save, and you won't need to do this again.
 					</p>
 				</li>
@@ -76,7 +76,7 @@ import Layout from '../layouts/Layout.astro';
 				</div>
 			</div>
 			<p class="note">
-				Shared links are a snapshot: if you change the invoice afterwards, share it again. Logos aren't included in shared links.
+				Shared links are a snapshot: if you change the invoice afterwards, share it again. Logos aren't included in shared links. When sharing, you can choose English or Spanish for the person opening it.
 			</p>
 		</section>
 
@@ -85,8 +85,9 @@ import Layout from '../layouts/Layout.astro';
 			<ul class="features">
 				<li>Fields you leave empty don't appear on the PDF, so there are no blank lines.</li>
 				<li>Your work is saved as you type. If you close the page by accident, it'll still be there when you come back.</li>
-				<li>Turn off the unit column, sales tax or deposit lines in <strong>Business context → Options</strong> if you don't use them.</li>
+				<li>Turn off the unit column, sales tax or deposit lines in <strong>Business profile → Options</strong> if you don't use them.</li>
 				<li>On a phone, the balance due and the Preview and Download buttons stay at the bottom of the screen.</li>
+				<li>The <strong>ES / EN</strong> button at the top switches the app between English and Spanish. The PDF is always in English.</li>
 			</ul>
 		</section>
 
@@ -104,6 +105,113 @@ import Layout from '../layouts/Layout.astro';
 		</section>
 
 		<p class="cta"><a href="/">Make an invoice →</a></p>
+	</article>
+
+	<article class="about lang-es" lang="es">
+		<header class="intro">
+			<h1>Acerca de Ever's Invoice</h1>
+			<p class="lead">
+				Una forma sencilla de hacer facturas, directamente en su navegador. Llene un formulario y obtenga una factura en PDF limpia y
+				profesional que puede descargar, imprimir o enviar — en su computadora o en su teléfono.
+			</p>
+			<p>No necesita cuenta, registro ni instalar nada. Su información se queda en su dispositivo.</p>
+		</header>
+
+		<section>
+			<h2>Qué hace</h2>
+			<ul class="features">
+				<li><strong>Facturas en PDF profesionales</strong> con el nombre, el logotipo y los datos de su negocio arriba.</li>
+				<li><strong>Los totales se calculan solos</strong> — el importe de cada concepto, el subtotal, el impuesto, el anticipo y el saldo pendiente se calculan mientras escribe.</li>
+				<li><strong>Números de factura automáticos</strong> como INV-2026-001, INV-2026-002, y así sucesivamente.</li>
+				<li><strong>Sus propios campos</strong> — cambie el nombre, quite o agregue campos para que la factura se adapte a su manera de trabajar.</li>
+				<li><strong>Comparta con un enlace</strong> — envíe una factura por mensaje de texto o correo, para solo ver o para editar.</li>
+				<li><strong>Funciona en teléfonos</strong>, con modo claro y oscuro, en inglés o en español.</li>
+			</ul>
+		</section>
+
+		<section>
+			<h2>Cómo usarlo</h2>
+			<ol class="steps">
+				<li>
+					<h3>Configure su negocio una sola vez</h3>
+					<p>
+						En la página de inicio, toque <strong>Perfil del negocio</strong>. Agregue el nombre de su negocio, un lema y un logotipo
+						(opcionales), y los datos que quiera en cada factura — teléfono, correo, dirección, número de licencia o lo que necesite.
+						Guarde, y no tendrá que hacerlo otra vez.
+					</p>
+				</li>
+				<li>
+					<h3>Llene la factura</h3>
+					<p>
+						Escriba a quién le factura (<strong>Facturar a</strong>), el trabajo (<strong>Proyecto</strong>) y los
+						<strong>conceptos</strong> — una descripción, cantidad, unidad y precio para cada uno. Agregue la tasa de impuesto y cualquier
+						anticipo ya recibido. Los totales se actualizan mientras escribe.
+					</p>
+				</li>
+				<li>
+					<h3>Revísela</h3>
+					<p>Toque <strong>Vista previa</strong> para ver exactamente cómo se verá el PDF antes de enviarlo.</p>
+				</li>
+				<li>
+					<h3>Descárguela o compártala</h3>
+					<p>
+						<strong>Descargar PDF</strong> guarda el archivo y conserva una copia de la factura en la aplicación.
+						<strong>Compartir</strong> crea un enlace que puede enviar por mensaje de texto o correo.
+					</p>
+				</li>
+				<li>
+					<h3>Empiece la siguiente</h3>
+					<p>Toque <strong>Nueva factura</strong> para borrar el formulario. El siguiente número de factura se llena solo.</p>
+				</li>
+			</ol>
+		</section>
+
+		<section>
+			<h2>Compartir una factura</h2>
+			<div class="cards">
+				<div class="card">
+					<h3>Solo ver</h3>
+					<p>La otra persona ve la factura terminada y puede descargar el PDF. No tiene nada que llenar ni cambiar.</p>
+				</div>
+				<div class="card">
+					<h3>Editable</h3>
+					<p>
+						La otra persona recibe el formulario completo, lleno igual que el suyo, y puede cambiar lo que quiera antes de descargarlo. Se le
+						pregunta antes de guardar los datos de su negocio en su dispositivo.
+					</p>
+				</div>
+			</div>
+			<p class="note">
+				Un enlace es una copia del momento: si cambia la factura después, compártala otra vez. El logotipo no se incluye en los enlaces. Al
+				compartir puede elegir el idioma — inglés o español — para la persona que lo abra.
+			</p>
+		</section>
+
+		<section>
+			<h2>Consejos</h2>
+			<ul class="features">
+				<li>Los campos que deje vacíos no aparecen en el PDF, así que no quedan líneas en blanco.</li>
+				<li>Su trabajo se guarda mientras escribe. Si cierra la página por accidente, seguirá ahí cuando regrese.</li>
+				<li>Apague la columna de unidad, el impuesto o el anticipo en <strong>Perfil del negocio → Opciones</strong> si no los usa.</li>
+				<li>En el teléfono, el saldo pendiente y los botones de Vista previa y Descargar se quedan abajo en la pantalla.</li>
+				<li>El botón <strong>EN / ES</strong> arriba cambia el idioma de la aplicación. El PDF siempre sale en inglés.</li>
+			</ul>
+		</section>
+
+		<section>
+			<h2>Dónde se guarda su información</h2>
+			<p>
+				Todo — los datos de su negocio y sus facturas — se guarda <strong>solo en este navegador, en este dispositivo</strong>. Nada se envía a
+				un servidor y no hay cuenta.
+			</p>
+			<ul class="features">
+				<li><strong>Si borra los datos del navegador, se borra todo.</strong> Guarde los PDF descargados como su registro.</li>
+				<li>Otro dispositivo u otro navegador empieza vacío. Para pasar una factura, compártala como enlace editable.</li>
+				<li>Cualquier persona con un enlace compartido puede ver esa factura, así que envíelo solo a quien le enviaría el PDF.</li>
+			</ul>
+		</section>
+
+		<p class="cta"><a href="/">Hacer una factura →</a></p>
 	</article>
 </Layout>
 

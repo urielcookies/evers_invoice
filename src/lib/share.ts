@@ -3,6 +3,7 @@ import LZString from 'lz-string';
 import { z } from 'zod';
 import { contextOptionsSchema, createEmptyProfile, fieldSchema, type Context, type Field, type Profile } from './db';
 import type { InvoiceFormValues } from './invoiceForm';
+import { hasSavedLanguage, setLanguage, type Language } from '../i18n/language';
 
 const HASH_KEY = 'invoice=';
 
@@ -17,6 +18,8 @@ const sharedFieldSchema = z.object({ label: z.string(), value: z.string() });
 const payloadSchema = z.object({
 	v: z.literal(1),
 	mode: z.enum(['view', 'edit']),
+	/** Language for the app's controls when the receiver opens it (only if they haven't picked one). */
+	lang: z.enum(['en', 'es']).optional(),
 	invoice: z.object({
 		number: z.string(),
 		issueDate: z.string(),
@@ -47,7 +50,7 @@ const payloadSchema = z.object({
 
 type Payload = z.infer<typeof payloadSchema>;
 
-/** Business details as printed on an invoice — from Business context, or carried by a shared link. */
+/** Business details as printed on an invoice — from the Business profile, or carried by a shared link. */
 export const sharedBusinessSchema = z.object({
 	name: z.string(),
 	tagline: z.string(),
@@ -76,6 +79,7 @@ export const toPdfProfile = (business: SharedBusiness, logo = '') => ({
 
 export interface SharedInvoice {
 	mode: ShareMode;
+	language: Language | null;
 	values: InvoiceFormValues;
 	business: SharedBusiness;
 }
@@ -86,10 +90,11 @@ const stripIds = (fields: Field[]) => fields.map(({ label, value }) => ({ label,
 const addIds = <T extends object>(items: T[]) => items.map((item) => ({ ...item, id: crypto.randomUUID() }));
 
 /** View-only links open the read-only page; editable links open the full invoice form. */
-export const createShareUrl = (mode: ShareMode, values: InvoiceFormValues, business: SharedBusiness): string => {
+export const createShareUrl = (mode: ShareMode, values: InvoiceFormValues, business: SharedBusiness, language: Language): string => {
 	const payload: Payload = {
 		v: 1,
 		mode,
+		lang: language,
 		invoice: {
 			...values,
 			billTo: stripIds(values.billTo),
@@ -112,11 +117,12 @@ export const readShareHash = (hash: string): ShareLinkResult => {
 		const result = payloadSchema.safeParse(JSON.parse(json ?? ''));
 		if (!result.success) return { status: 'invalid' };
 
-		const { mode, invoice, business } = result.data;
+		const { mode, lang, invoice, business } = result.data;
 		return {
 			status: 'ok',
 			shared: {
 				mode,
+				language: lang ?? null,
 				values: {
 					...invoice,
 					billTo: addIds(invoice.billTo),
@@ -134,4 +140,9 @@ export const readShareHash = (hash: string): ShareLinkResult => {
 /** Removes the share data from the address bar, so a refresh doesn't re-open it. */
 export const clearShareHash = () => {
 	history.replaceState(null, '', window.location.pathname + window.location.search);
+};
+
+/** A link's language applies only on a device where nobody has picked a language yet — then it's remembered. */
+export const applySharedLanguage = (shared: SharedInvoice) => {
+	if (shared.language && !hasSavedLanguage()) setLanguage(shared.language);
 };

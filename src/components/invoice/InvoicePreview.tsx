@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, Center, Group, Loader, Modal, Stack, Text } from '@mantine/core';
+import { useT } from '../../i18n/useT';
 
 interface InvoicePreviewProps {
 	opened: boolean;
@@ -13,6 +14,7 @@ interface InvoicePreviewProps {
 
 /** Shows a rendered PDF in a popup. Phones often can't show PDFs inline, so it also offers a new tab. */
 const InvoicePreview = ({ opened, blob, error, isDownloading, onClose, onDownload }: InvoicePreviewProps) => {
+	const { t } = useT();
 	const [previewUrl, setPreviewUrl] = useState('');
 
 	// One object URL per PDF, released when it's replaced or the preview closes
@@ -27,7 +29,7 @@ const InvoicePreview = ({ opened, blob, error, isDownloading, onClose, onDownloa
 	}, [blob]);
 
 	return (
-		<Modal opened={opened} onClose={onClose} title="Preview" size="auto" centered>
+		<Modal opened={opened} onClose={onClose} title={t.preview.title} size="auto" centered>
 			<Stack gap="md" w="min(860px, 90vw)">
 				{error !== '' ? (
 					<Text c="red">{error}</Text>
@@ -36,19 +38,19 @@ const InvoicePreview = ({ opened, blob, error, isDownloading, onClose, onDownloa
 						<Loader />
 					</Center>
 				) : (
-					<iframe src={`${previewUrl}#toolbar=0&navpanes=0`} title="Invoice preview" style={{ width: '100%', height: '70vh', border: 0, borderRadius: 8, background: '#fff' }} />
+					<iframe src={`${previewUrl}#toolbar=0&navpanes=0`} title={t.preview.frameTitle} style={{ width: '100%', height: '70vh', border: 0, borderRadius: 8, background: '#fff' }} />
 				)}
 
 				<Group justify="space-between" gap="sm">
 					<Text size="xs" c="dimmed">
-						Preview not showing on your phone? Use “Open in new tab”.
+						{t.preview.phoneHint}
 					</Text>
 					<Group gap="sm">
 						<Button variant="default" component="a" href={previewUrl || undefined} target="_blank" rel="noopener" disabled={previewUrl === ''}>
-							Open in new tab
+							{t.preview.openNewTab}
 						</Button>
 						<Button onClick={onDownload} loading={isDownloading} disabled={!blob}>
-							Download PDF
+							{t.form.downloadPdf}
 						</Button>
 					</Group>
 				</Group>

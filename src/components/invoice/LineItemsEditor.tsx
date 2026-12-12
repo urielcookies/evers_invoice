@@ -1,6 +1,7 @@
 import { ActionIcon, Box, Button, Group, Paper, ScrollArea, Stack, Text, TextInput } from '@mantine/core';
 import { createLineItem, type LineItem } from '../../lib/db';
 import { formatMoney, lineTotal } from '../../lib/totals';
+import { useT } from '../../i18n/useT';
 import { useIsMobile } from '../app/useIsMobile';
 import { TrashIcon } from './icons';
 import NumberField from './NumberField';
@@ -17,6 +18,7 @@ const toCents = (dollars: number) => Math.round(dollars * 100);
 
 const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorProps) => {
 	const isMobile = useIsMobile();
+	const { t } = useT();
 
 	const updateItem = (id: string, patch: Partial<LineItem>) => {
 		onChange(items.map((item) => (item.id === id ? { ...item, ...patch } : item)));
@@ -28,9 +30,9 @@ const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorPr
 		description: (
 			<TextInput
 				error={error !== undefined && index === 0}
-				aria-label="Description"
-				label={isMobile ? 'Description' : undefined}
-				placeholder="e.g. Color coat, Santa Fe finish"
+				aria-label={t.lineItems.description}
+				label={isMobile ? t.lineItems.description : undefined}
+				placeholder={t.lineItems.descriptionPlaceholder}
 				value={item.description}
 				onChange={(event) => updateItem(item.id, { description: event.currentTarget.value })}
 				style={isMobile ? undefined : { flex: 1 }}
@@ -38,8 +40,8 @@ const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorPr
 		),
 		quantity: (
 			<NumberField
-				aria-label="Quantity"
-				label={isMobile ? 'Qty' : undefined}
+				aria-label={t.lineItems.quantity}
+				label={isMobile ? t.lineItems.qty : undefined}
 				value={item.quantity}
 				onNumberChange={(quantity) => updateItem(item.id, { quantity })}
 				min={0}
@@ -52,9 +54,9 @@ const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorPr
 		),
 		unit: (
 			<TextInput
-				aria-label="Unit"
-				label={isMobile ? 'Unit' : undefined}
-				placeholder="sq ft"
+				aria-label={t.lineItems.unit}
+				label={isMobile ? t.lineItems.unit : undefined}
+				placeholder={t.lineItems.unitPlaceholder}
 				value={item.unit}
 				onChange={(event) => updateItem(item.id, { unit: event.currentTarget.value })}
 				w={isMobile ? undefined : 80}
@@ -62,8 +64,8 @@ const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorPr
 		),
 		unitPrice: (
 			<NumberField
-				aria-label="Unit price"
-				label={isMobile ? 'Unit price' : undefined}
+				aria-label={t.lineItems.unitPrice}
+				label={isMobile ? t.lineItems.unitPrice : undefined}
 				value={item.unitPrice / 100}
 				onNumberChange={(dollars) => updateItem(item.id, { unitPrice: toCents(dollars) })}
 				min={0}
@@ -80,7 +82,7 @@ const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorPr
 
 	const addButton = (
 		<Button variant="subtle" size="xs" onClick={() => onChange([...items, createLineItem()])} style={{ alignSelf: 'flex-start' }}>
-			+ Add line item
+			{t.lineItems.add}
 		</Button>
 	);
 
@@ -102,9 +104,9 @@ const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorPr
 							<Stack gap="xs">
 								<Group justify="space-between">
 									<Text size="xs" fw={600} c="dimmed">
-										Item {index + 1}
+										{t.lineItems.item(index + 1)}
 									</Text>
-									<ActionIcon variant="subtle" color="red" size="xl" aria-label="Remove line item" disabled={items.length === 1} onClick={() => removeItem(item.id)}>
+									<ActionIcon variant="subtle" color="red" size="xl" aria-label={t.lineItems.remove} disabled={items.length === 1} onClick={() => removeItem(item.id)}>
 										<TrashIcon />
 									</ActionIcon>
 								</Group>
@@ -116,7 +118,7 @@ const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorPr
 								</Group>
 								<Group justify="space-between">
 									<Text size="sm" c="dimmed">
-										Amount
+										{t.lineItems.amount}
 									</Text>
 									<Text fw={700}>{formatMoney(lineTotal(item))}</Text>
 								</Group>
@@ -136,21 +138,21 @@ const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorPr
 				<Stack gap="xs" miw={640}>
 					<Group gap="xs" wrap="nowrap">
 						<Text size="xs" fw={600} c="dimmed" style={{ flex: 1 }}>
-							Description
+							{t.lineItems.description}
 						</Text>
 						<Text size="xs" fw={600} c="dimmed" w={80}>
-							Qty
+							{t.lineItems.qty}
 						</Text>
 						{showUnit && (
 							<Text size="xs" fw={600} c="dimmed" w={80}>
-								Unit
+								{t.lineItems.unit}
 							</Text>
 						)}
 						<Text size="xs" fw={600} c="dimmed" w={120}>
-							Unit price
+							{t.lineItems.unitPrice}
 						</Text>
 						<Text size="xs" fw={600} c="dimmed" w={100} ta="right">
-							Amount
+							{t.lineItems.amount}
 						</Text>
 						<Box w={28} />
 					</Group>
@@ -166,7 +168,7 @@ const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorPr
 								<Text w={100} ta="right" fw={500}>
 									{formatMoney(lineTotal(item))}
 								</Text>
-								<ActionIcon variant="subtle" color="red" aria-label="Remove line item" disabled={items.length === 1} onClick={() => removeItem(item.id)}>
+								<ActionIcon variant="subtle" color="red" aria-label={t.lineItems.remove} disabled={items.length === 1} onClick={() => removeItem(item.id)}>
 									<TrashIcon />
 								</ActionIcon>
 							</Group>

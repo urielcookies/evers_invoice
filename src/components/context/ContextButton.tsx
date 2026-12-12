@@ -14,6 +14,7 @@ import {
 } from '../../lib/db';
 import { resizeLogo } from '../../lib/image';
 import AppProvider from '../app/AppProvider';
+import { useT } from '../../i18n/useT';
 import { useIsMobile } from '../app/useIsMobile';
 
 type Row = Field | FieldDefinition;
@@ -28,6 +29,13 @@ const ArrowIcon = ({ direction }: { direction: 'up' | 'down' }) => (
 const TrashIcon = () => (
 	<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
 		<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+	</svg>
+);
+
+const BriefcaseIcon = () => (
+	<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+		<rect x="2" y="7" width="20" height="14" rx="2" />
+		<path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20" />
 	</svg>
 );
 
@@ -59,6 +67,7 @@ interface FieldListEditorProps<T extends Row> {
 
 const FieldListEditor = <T extends Row>({ description, rows, withValues, showErrors, labelPlaceholder, onChange, onAdd }: FieldListEditorProps<T>) => {
 	const isMobile = useIsMobile();
+	const { t } = useT();
 	const iconSize = isMobile ? 'xl' : 'md';
 
 	const updateRow = (id: string, patch: Partial<Field>) => {
@@ -73,26 +82,26 @@ const FieldListEditor = <T extends Row>({ description, rows, withValues, showErr
 
 			{rows.length === 0 && (
 				<Text size="sm" c="dimmed" ta="center" py="md">
-					No fields yet.
+					{t.context.noFields}
 				</Text>
 			)}
 
 			{rows.map((row, index) => {
 				const nameInput = (
 					<TextInput
-						aria-label="Field name"
+						aria-label={t.common.fieldName}
 						placeholder={labelPlaceholder}
 						value={row.label}
 						onChange={(event) => updateRow(row.id, { label: event.currentTarget.value })}
-						error={showErrors && row.label.trim() === '' && !isBlank(row) ? 'Add a field name' : undefined}
+						error={showErrors && row.label.trim() === '' && !isBlank(row) ? t.context.missingName : undefined}
 						style={isMobile ? undefined : { flex: 2 }}
 					/>
 				);
 				const valueInput =
 					withValues && hasValue(row) ? (
 						<TextInput
-							aria-label="Value"
-							placeholder="Value"
+							aria-label={t.common.value}
+							placeholder={t.common.value}
 							value={row.value}
 							onChange={(event) => updateRow(row.id, { value: event.currentTarget.value })}
 							style={isMobile ? undefined : { flex: 3 }}
@@ -100,13 +109,13 @@ const FieldListEditor = <T extends Row>({ description, rows, withValues, showErr
 					) : null;
 				const actions = (
 					<Group gap={2} wrap="nowrap" pt={isMobile ? 0 : 4} justify={isMobile ? 'flex-end' : undefined}>
-						<ActionIcon variant="subtle" color="gray" size={iconSize} aria-label="Move up" disabled={index === 0} onClick={() => onChange(moveItem(rows, index, index - 1))}>
+						<ActionIcon variant="subtle" color="gray" size={iconSize} aria-label={t.common.moveUp} disabled={index === 0} onClick={() => onChange(moveItem(rows, index, index - 1))}>
 							<ArrowIcon direction="up" />
 						</ActionIcon>
-						<ActionIcon variant="subtle" color="gray" size={iconSize} aria-label="Move down" disabled={index === rows.length - 1} onClick={() => onChange(moveItem(rows, index, index + 1))}>
+						<ActionIcon variant="subtle" color="gray" size={iconSize} aria-label={t.common.moveDown} disabled={index === rows.length - 1} onClick={() => onChange(moveItem(rows, index, index + 1))}>
 							<ArrowIcon direction="down" />
 						</ActionIcon>
-						<ActionIcon variant="subtle" color="red" size={iconSize} aria-label="Remove field" onClick={() => onChange(rows.filter((item) => item.id !== row.id))}>
+						<ActionIcon variant="subtle" color="red" size={iconSize} aria-label={t.common.removeField} onClick={() => onChange(rows.filter((item) => item.id !== row.id))}>
 							<TrashIcon />
 						</ActionIcon>
 					</Group>
@@ -131,7 +140,7 @@ const FieldListEditor = <T extends Row>({ description, rows, withValues, showErr
 			})}
 
 			<Button variant="default" onClick={onAdd} style={{ alignSelf: 'flex-start' }}>
-				+ Add field
+				{t.common.addField}
 			</Button>
 		</Stack>
 	);
@@ -145,6 +154,7 @@ interface BrandingDraft {
 
 export const ContextDialog = ({ fullWidth = false }: { fullWidth?: boolean }) => {
 	const isMobile = useIsMobile();
+	const { t } = useT();
 	const savedContext = useContextSettings();
 	const savedProfile = useProfile();
 	const [isOpen, setIsOpen] = useState(false);
@@ -204,7 +214,7 @@ export const ContextDialog = ({ fullWidth = false }: { fullWidth?: boolean }) =>
 			const logo = await resizeLogo(file);
 			setBranding((current) => ({ ...current, logo }));
 		} catch (error) {
-			setLogoError(error instanceof Error ? error.message : 'This file could not be used as a logo.');
+			setLogoError(t.context.logoFailed);
 		}
 	};
 
@@ -234,68 +244,74 @@ export const ContextDialog = ({ fullWidth = false }: { fullWidth?: boolean }) =>
 			});
 			setIsOpen(false);
 		} catch (error) {
-			setSaveError(error instanceof StorageFullError ? error.message : 'Something went wrong while saving. Please try again.');
+			setSaveError(error instanceof StorageFullError ? t.common.storageFull : t.common.saveFailed);
 		}
 	};
 
 	return (
 		<>
 			{/* Full width only on phones, where it's the first thing to tap */}
-			<Button onClick={open} variant="light" fullWidth={fullWidth && isMobile} size={fullWidth && isMobile ? 'lg' : 'sm'} style={{ alignSelf: 'flex-start' }}>
-				Business context
+			<Button
+				onClick={open}
+				fullWidth={fullWidth && isMobile}
+				size={fullWidth && isMobile ? 'lg' : 'sm'}
+				leftSection={<BriefcaseIcon />}
+				style={{ alignSelf: 'flex-start' }}
+			>
+				{t.context.button}
 			</Button>
 
-			<Modal opened={isOpen} onClose={() => setIsOpen(false)} title="Business context" size="lg" centered fullScreen={isMobile}>
+			<Modal opened={isOpen} onClose={() => setIsOpen(false)} title={t.context.title} size="lg" centered fullScreen={isMobile}>
 				<Stack gap="md">
 					<Group justify="flex-end" gap="xs">
 						<Text size="xs" c="dimmed" mr="auto">
-							Temporary buttons for testing
+							{t.common.testingButtons}
 						</Text>
 						<Button variant="subtle" color="gray" size="xs" onClick={fillSample}>
-							Fill with sample data
+							{t.common.fillSample}
 						</Button>
 						<Button variant="subtle" color="gray" size="xs" onClick={clearData}>
-							Clear data
+							{t.common.clearData}
 						</Button>
 					</Group>
 
 					<Tabs value={activeTab} onChange={setActiveTab}>
 						<Tabs.List mb="md">
-							<Tabs.Tab value="business">Business</Tabs.Tab>
-							<Tabs.Tab value="options">Options</Tabs.Tab>
+							<Tabs.Tab value="business">{t.context.tabBusiness}</Tabs.Tab>
+							<Tabs.Tab value="options">{t.context.tabOptions}</Tabs.Tab>
 						</Tabs.List>
 
 						<Tabs.Panel value="business">
 							<Stack gap="sm" mb="lg">
 								<TextInput
-									label="Business name"
-									description="The big heading at the top of every document"
-									placeholder="e.g. Desert Finishes Co."
+									label={t.context.businessName}
+									description={t.context.businessNameHint}
+									placeholder={t.context.businessNamePlaceholder}
 									value={branding.name}
 									onChange={(event) => setBranding({ ...branding, name: event.currentTarget.value })}
 								/>
 								<TextInput
-									label="Tagline (optional)"
-									placeholder="e.g. Stucco • Plaster • Exterior finishes"
+									label={t.context.tagline}
+									placeholder={t.context.taglinePlaceholder}
 									value={branding.tagline}
 									onChange={(event) => setBranding({ ...branding, tagline: event.currentTarget.value })}
 								/>
 								<div>
 									<Text size="sm" fw={500} mb={4}>
-										Logo (optional)
+										{t.context.logo}
 									</Text>
 									<Group gap="sm">
-										{branding.logo !== '' && <Image src={branding.logo} alt="Logo preview" h={40} w="auto" fit="contain" />}
+										{branding.logo !== '' && <Image src={branding.logo} alt={t.context.logoAlt} h={40} w="auto" fit="contain" />}
 										<FileButton onChange={handleLogo} accept="image/png,image/jpeg,image/webp,image/svg+xml">
 											{(props) => (
 												<Button {...props} variant="default" size="xs">
-													{branding.logo === '' ? 'Upload logo' : 'Replace'}
+													{branding.logo === '' ? t.context.uploadLogo : t.context.replaceLogo}
 												</Button>
 											)}
 										</FileButton>
 										{branding.logo !== '' && (
 											<Button variant="subtle" color="red" size="xs" onClick={() => setBranding({ ...branding, logo: '' })}>
-												Remove
+												{t.common.remove}
 											</Button>
 										)}
 									</Group>
@@ -306,13 +322,13 @@ export const ContextDialog = ({ fullWidth = false }: { fullWidth?: boolean }) =>
 									)}
 								</div>
 							</Stack>
-							<Divider label="Details" labelPosition="left" mb="sm" />
+							<Divider label={t.context.details} labelPosition="left" mb="sm" />
 							<FieldListEditor
-								description="Your business details — filled in once and printed on every document, in this order."
+								description={t.context.detailsHint}
 								rows={draft.business}
 								withValues
 								showErrors={showErrors}
-								labelPlaceholder="Field name, e.g. Phone"
+								labelPlaceholder={t.context.detailsPlaceholder}
 								onChange={(rows) => setSection('business', rows)}
 								onAdd={() => setSection('business', [...draft.business, createField()])}
 							/>
@@ -321,23 +337,23 @@ export const ContextDialog = ({ fullWidth = false }: { fullWidth?: boolean }) =>
 						<Tabs.Panel value="options">
 							<Stack gap="md">
 								<Text size="sm" c="dimmed">
-									Line items, quantity, unit price and totals are always included. These parts can be turned off:
+									{t.context.optionsHint}
 								</Text>
 								<Switch
-									label="Unit column"
-									description="e.g. sq ft, hours, each"
+									label={t.context.unitColumn}
+									description={t.context.unitColumnHint}
 									checked={draft.options.showUnit}
 									onChange={(event) => setOption('showUnit', event.currentTarget.checked)}
 								/>
 								<Switch
-									label="Sales tax"
-									description="Adds a tax line calculated from the tax rate"
+									label={t.context.salesTax}
+									description={t.context.salesTaxHint}
 									checked={draft.options.showTax}
 									onChange={(event) => setOption('showTax', event.currentTarget.checked)}
 								/>
 								<Switch
-									label="Deposit / payments received"
-									description="Shows deposits and the remaining balance due"
+									label={t.context.deposit}
+									description={t.context.depositHint}
 									checked={draft.options.showDeposit}
 									onChange={(event) => setOption('showDeposit', event.currentTarget.checked)}
 								/>
@@ -353,9 +369,9 @@ export const ContextDialog = ({ fullWidth = false }: { fullWidth?: boolean }) =>
 
 					<Group justify="flex-end" gap="sm">
 						<Button variant="subtle" color="gray" onClick={() => setIsOpen(false)}>
-							Cancel
+							{t.common.cancel}
 						</Button>
-						<Button onClick={save}>Save</Button>
+						<Button onClick={save}>{t.common.save}</Button>
 					</Group>
 				</Stack>
 			</Modal>

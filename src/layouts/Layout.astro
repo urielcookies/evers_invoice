@@ -1,16 +1,20 @@
 ---
+import LanguagePrompt from '../components/LanguagePrompt.astro';
 import Navbar from '../components/Navbar.astro';
 
 interface Props {
 	title?: string;
+	/** Spanish page title, used when the app is switched to Español */
+	titleEs?: string;
 }
 
-const { title } = Astro.props;
+const { title, titleEs } = Astro.props;
 const pageTitle = title ? `${title} · Ever's Invoice` : "Ever's Invoice";
+const pageTitleEs = titleEs ? `${titleEs} · Ever's Invoice` : pageTitle;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -20,12 +24,20 @@ const pageTitle = title ? `${title} · Ever's Invoice` : "Ever's Invoice";
 				if (savedTheme === 'light' || savedTheme === 'dark') {
 					document.documentElement.dataset.theme = savedTheme;
 				}
+				// Language before the first paint, so Spanish pages never flash English
+				const savedLang = localStorage.getItem('evers_invoice:lang');
+				if (savedLang === 'es' || savedLang === 'en') {
+					document.documentElement.dataset.lang = savedLang;
+					document.documentElement.lang = savedLang;
+				}
 			} catch {}
 		</script>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 		<title>{pageTitle}</title>
+		<meta name="title-en" content={pageTitle} />
+		<meta name="title-es" content={pageTitleEs} />
 	</head>
 	<body>
 		<header>
@@ -34,6 +46,7 @@ const pageTitle = title ? `${title} · Ever's Invoice` : "Ever's Invoice";
 		<main>
 			<slot />
 		</main>
+		<LanguagePrompt />
 	</body>
 </html>
 
@@ -95,6 +108,12 @@ const pageTitle = title ? `${title} · Ever's Invoice` : "Ever's Invoice";
 	h3 {
 		line-height: 1.2;
 		letter-spacing: -0.02em;
+	}
+
+	/* Static (Astro) text is written in both languages; only the active one is shown */
+	:root[data-lang='es'] .lang-en,
+	:root:not([data-lang='es']) .lang-es {
+		display: none !important;
 	}
 
 	main {

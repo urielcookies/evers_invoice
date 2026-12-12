@@ -3,7 +3,8 @@ import { Button, Group, Modal, Paper, Radio, Stack, Text } from '@mantine/core';
 import { isEqual } from 'lodash-es';
 import { contextRepo, createEmptyProfile, profileRepo, useContextSettings, useProfile, type Field } from '../../lib/db';
 import { hasFormContent, type InvoiceDraft, type InvoiceFormValues } from '../../lib/invoiceForm';
-import { clearShareHash, readShareHash, type SharedBusiness, type SharedInvoice } from '../../lib/share';
+import { applySharedLanguage, clearShareHash, readShareHash, type SharedBusiness, type SharedInvoice } from '../../lib/share';
+import { useT } from '../../i18n/useT';
 
 type BusinessChoice = 'save' | 'invoiceOnly' | 'mine';
 
@@ -19,11 +20,12 @@ const comparable = (name: string, fields: Field[]) => ({ name: name.trim(), fiel
 
 /**
  * Opens an editable share link into the form. Always asks before using the sender's business
- * details, so nothing in Business context is replaced without the person seeing it first.
+ * details, so nothing in the Business profile is replaced without the person seeing it first.
  */
 const SharedInvoiceImport = ({ existingDraft, onImport, onInvalidLink }: SharedInvoiceImportProps) => {
 	const context = useContextSettings();
 	const profile = useProfile();
+	const { t } = useT();
 	const [pending, setPending] = useState<SharedInvoice | null>(null);
 	const [choice, setChoice] = useState<BusinessChoice>('save');
 
@@ -61,6 +63,7 @@ const SharedInvoiceImport = ({ existingDraft, onImport, onInvalidLink }: SharedI
 		}
 
 		const { shared } = result;
+		applySharedLanguage(shared);
 		// Same business as here and nothing to lose: no question needed
 		if (sameBusiness(shared) && !draftWouldBeLost) {
 			void open(shared, 'mine');
@@ -82,15 +85,15 @@ const SharedInvoiceImport = ({ existingDraft, onImport, onInvalidLink }: SharedI
 	const summary = business.fields.filter((field) => field.value.trim() !== '').slice(0, 3);
 
 	return (
-		<Modal opened onClose={cancel} title="Open shared invoice?" centered>
+		<Modal opened onClose={cancel} title={t.importShared.title} centered>
 			<Stack gap="md">
 				{askAboutBusiness && (
 					<>
 						<Paper withBorder p="sm" radius="md">
 							<Text size="xs" c="dimmed" mb={4}>
-								This invoice is from
+								{t.importShared.from}
 							</Text>
-							<Text fw={600}>{business.name || 'A business without a name'}</Text>
+							<Text fw={600}>{business.name || t.importShared.unnamedBusiness}</Text>
 							{summary.map((field) => (
 								<Text key={field.id} size="sm" c="dimmed">
 									{field.value}
@@ -98,11 +101,11 @@ const SharedInvoiceImport = ({ existingDraft, onImport, onInvalidLink }: SharedI
 							))}
 						</Paper>
 
-						<Radio.Group label="How should these business details be used?" value={choice} onChange={(value) => setChoice(value as BusinessChoice)}>
+						<Radio.Group label={t.importShared.question} value={choice} onChange={(value) => setChoice(value as BusinessChoice)}>
 							<Stack gap="sm" mt="xs">
-								<Radio value="save" label="Save to my Business context" description="Future invoices will use these details too." />
-								<Radio value="invoiceOnly" label="Use for this invoice only" description="Your Business context stays as it is." />
-								{hasOwnBusiness && <Radio value="mine" label="Use my own business details" description="The invoice will show your business instead." />}
+								<Radio value="save" label={t.importShared.save} description={t.importShared.saveHint} />
+								<Radio value="invoiceOnly" label={t.importShared.invoiceOnly} description={t.importShared.invoiceOnlyHint} />
+								{hasOwnBusiness && <Radio value="mine" label={t.importShared.mine} description={t.importShared.mineHint} />}
 							</Stack>
 						</Radio.Group>
 					</>
@@ -110,15 +113,15 @@ const SharedInvoiceImport = ({ existingDraft, onImport, onInvalidLink }: SharedI
 
 				{draftWouldBeLost && (
 					<Text size="sm" c="orange">
-						The invoice you were working on hasn’t been downloaded yet and will be replaced.
+						{t.importShared.draftWarning}
 					</Text>
 				)}
 
 				<Group justify="flex-end" gap="sm">
 					<Button variant="subtle" color="gray" onClick={cancel}>
-						Cancel
+						{t.common.cancel}
 					</Button>
-					<Button onClick={() => open(pending, askAboutBusiness ? choice : 'mine')}>Open invoice</Button>
+					<Button onClick={() => open(pending, askAboutBusiness ? choice : 'mine')}>{t.importShared.open}</Button>
 				</Group>
 			</Stack>
 		</Modal>

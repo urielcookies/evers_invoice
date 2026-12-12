@@ -1,7 +1,7 @@
 ---
 const links = [
-	{ href: '/', label: 'Home' },
-	{ href: '/about', label: 'About' },
+	{ href: '/', label: 'Home', labelEs: 'Inicio' },
+	{ href: '/about', label: 'About', labelEs: 'Acerca de' },
 ];
 
 const normalize = (path: string) => path.replace(/\/+$/, '') || '/';
@@ -24,18 +24,26 @@ const currentPath = normalize(Astro.url.pathname);
 		<div class="actions">
 			<ul class="links">
 				{
-					links.map(({ href, label }) => {
+					links.map(({ href, label, labelEs }) => {
 						const isActive = normalize(href) === currentPath;
 						return (
 							<li>
 								<a href={href} class:list={['link', { active: isActive }]} aria-current={isActive ? 'page' : undefined}>
-									{label}
+									<span class="lang-en">{label}</span>
+									<span class="lang-es">{labelEs}</span>
 								</a>
 							</li>
 						);
 					})
 				}
 			</ul>
+			<button type="button" class="lang-toggle" id="lang-toggle">
+				<!-- Shows the language you can switch TO -->
+				<span class="lang-en" aria-hidden="true">ES</span>
+				<span class="lang-es" aria-hidden="true">EN</span>
+				<span class="visually-hidden lang-en">Cambiar a español</span>
+				<span class="visually-hidden lang-es">Switch to English</span>
+			</button>
 			<button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle light and dark mode">
 				<svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<circle cx="12" cy="12" r="4" />
@@ -61,6 +69,32 @@ const currentPath = normalize(Astro.url.pathname);
 			localStorage.setItem(THEME_KEY, nextTheme);
 		} catch {
 			// Storage unavailable (e.g. private mode) — theme still applies for this visit
+		}
+	});
+
+	// Language: the React islands and the `.lang-en` / `.lang-es` text all follow `data-lang` on <html>
+	const LANG_KEY = 'evers_invoice:lang';
+	const langToggle = document.getElementById('lang-toggle');
+
+	const syncTitle = () => {
+		const lang = document.documentElement.dataset.lang === 'es' ? 'es' : 'en';
+		const title = document.querySelector<HTMLMetaElement>(`meta[name="title-${lang}"]`)?.content;
+		if (title) document.title = title;
+	};
+
+	syncTitle();
+	// Also catches a language set by a shared link
+	new MutationObserver(syncTitle).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+
+	langToggle?.addEventListener('click', () => {
+		const root = document.documentElement;
+		const nextLang = root.dataset.lang === 'es' ? 'en' : 'es';
+		root.dataset.lang = nextLang;
+		root.lang = nextLang;
+		try {
+			localStorage.setItem(LANG_KEY, nextLang);
+		} catch {
+			// Storage unavailable — the language still applies for this visit
 		}
 	});
 </script>
@@ -142,6 +176,45 @@ const currentPath = normalize(Astro.url.pathname);
 		background: var(--color-accent-soft);
 	}
 
+	.lang-toggle {
+		display: grid;
+		place-items: center;
+		min-width: 36px;
+		height: 36px;
+		padding: 0 8px;
+		border: 1px solid var(--color-border);
+		border-radius: 999px;
+		background: transparent;
+		color: var(--color-text-muted);
+		font: inherit;
+		font-size: 0.8125rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		cursor: pointer;
+		transition:
+			background-color 0.15s,
+			color 0.15s;
+	}
+
+	.lang-toggle:hover {
+		color: var(--color-text);
+		background: var(--color-bg);
+	}
+
+	.lang-toggle:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
 	.theme-toggle {
 		display: grid;
 		place-items: center;
@@ -178,8 +251,9 @@ const currentPath = normalize(Astro.url.pathname);
 			padding: 8px 10px;
 		}
 
-		.theme-toggle {
-			width: 40px;
+		.theme-toggle,
+		.lang-toggle {
+			min-width: 40px;
 			height: 40px;
 		}
 	}

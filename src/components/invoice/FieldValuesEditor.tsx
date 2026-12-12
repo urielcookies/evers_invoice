@@ -1,5 +1,6 @@
 import { ActionIcon, Button, Group, Stack, TextInput } from '@mantine/core';
 import { createField, type Field } from '../../lib/db';
+import { useT } from '../../i18n/useT';
 import { useIsMobile } from '../app/useIsMobile';
 import { TrashIcon } from './icons';
 
@@ -11,6 +12,7 @@ interface FieldValuesEditorProps {
 /** Bill to / Project rows. Field names can be renamed, removed or added for just this invoice. */
 const FieldValuesEditor = ({ fields, onChange }: FieldValuesEditorProps) => {
 	const isMobile = useIsMobile();
+	const { t } = useT();
 
 	const updateField = (id: string, patch: Partial<Field>) => {
 		onChange(fields.map((field) => (field.id === id ? { ...field, ...patch } : field)));
@@ -21,8 +23,8 @@ const FieldValuesEditor = ({ fields, onChange }: FieldValuesEditorProps) => {
 			{fields.map((field) => {
 				const nameInput = (
 					<TextInput
-						aria-label="Field name"
-						placeholder="Field name"
+						aria-label={t.common.fieldName}
+						placeholder={t.common.fieldName}
 						variant="filled"
 						size={isMobile ? 'xs' : 'sm'}
 						value={field.label}
@@ -33,7 +35,7 @@ const FieldValuesEditor = ({ fields, onChange }: FieldValuesEditorProps) => {
 				);
 				const valueInput = (
 					<TextInput
-						aria-label={field.label || 'Value'}
+						aria-label={field.label || t.common.value}
 						placeholder={field.label}
 						value={field.value}
 						onChange={(event) => updateField(field.id, { value: event.currentTarget.value })}
@@ -46,7 +48,7 @@ const FieldValuesEditor = ({ fields, onChange }: FieldValuesEditorProps) => {
 						color="red"
 						size={isMobile ? 'xl' : 'md'}
 						mt={isMobile ? 0 : 4}
-						aria-label={`Remove ${field.label || 'field'}`}
+						aria-label={t.fields.remove(field.label)}
 						onClick={() => onChange(fields.filter((item) => item.id !== field.id))}
 					>
 						<TrashIcon />
@@ -71,7 +73,7 @@ const FieldValuesEditor = ({ fields, onChange }: FieldValuesEditorProps) => {
 				);
 			})}
 			<Button variant="subtle" size="xs" onClick={() => onChange([...fields, createField()])} style={{ alignSelf: 'flex-start' }}>
-				+ Add field
+				{t.common.addField}
 			</Button>
 		</Stack>
 	);

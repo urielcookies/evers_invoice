@@ -36,7 +36,7 @@ const draftSchema = z.object({
 	values: invoiceFormSchema,
 	/** Set once the invoice has been downloaded, so later downloads update it instead of duplicating it. */
 	savedId: z.uuid().nullable(),
-	/** Business details used for this invoice only (from a shared link); null means use Business context. */
+	/** Business details used for this invoice only (from a shared link); null means use the Business profile. */
 	businessOverride: sharedBusinessSchema.nullable().default(null),
 });
 
@@ -96,19 +96,17 @@ export const fromPrintableInvoice = (invoice: PrintableInvoice): InvoiceFormValu
 	terms: invoice.terms,
 });
 
+/** Which field blocks creating the PDF. Each screen shows its own (translated) message for it. */
 export interface FormProblem {
 	field: 'number' | 'issueDate' | 'dueDate' | 'lineItems';
-	message: string;
 }
 
-/** The first thing that blocks creating the PDF, and which field it's in — or null when it's ready. */
+/** The first thing that blocks creating the PDF — or null when it's ready. */
 export const findFormProblem = (values: InvoiceFormValues): FormProblem | null => {
-	if (values.number.trim() === '') return { field: 'number', message: 'Add an invoice number.' };
-	if (values.issueDate === '') return { field: 'issueDate', message: 'Pick the invoice date.' };
-	if (values.dueDate === '') return { field: 'dueDate', message: 'Pick the due date.' };
-	if (!values.lineItems.some((item) => item.description.trim() !== '')) {
-		return { field: 'lineItems', message: 'Describe at least one line item, e.g. "Stucco repair".' };
-	}
+	if (values.number.trim() === '') return { field: 'number' };
+	if (values.issueDate === '') return { field: 'issueDate' };
+	if (values.dueDate === '') return { field: 'dueDate' };
+	if (!values.lineItems.some((item) => item.description.trim() !== '')) return { field: 'lineItems' };
 	return null;
 };
 
