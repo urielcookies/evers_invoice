@@ -204,7 +204,7 @@ export const ContextDialog = ({ fullWidth = false }: { fullWidth?: boolean }) =>
 
 	const clearData = () => {
 		setBranding({ name: '', tagline: '', logo: '' });
-		setDraft((current) => ({ ...current, business: [], options: { showUnit: true, showTax: true, showDeposit: true } }));
+		setDraft((current) => ({ ...current, business: [], options: { showUnit: false, showTax: false, showDeposit: false } }));
 		setShowErrors(false);
 		setLogoError('');
 	};

@@ -162,7 +162,7 @@ export const createDefaultContext = (): Context => ({
 	business: [],
 	billTo: toDefinitions(DEFAULT_BILL_TO_FIELDS),
 	project: toDefinitions(DEFAULT_PROJECT_FIELDS),
-	options: { showUnit: true, showTax: true, showDeposit: true },
+	options: { showUnit: false, showTax: false, showDeposit: false },
 });
 
 export const createEmptyDb = (): Db => ({
