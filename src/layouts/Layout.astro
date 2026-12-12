@@ -7,9 +7,15 @@ interface Props {
 	/** Spanish page title, used when the app is switched to Español */
 	titleEs?: string;
 	showNavbar?: boolean;
+	description?: string;
 }
 
-const { title, titleEs, showNavbar = true } = Astro.props;
+const {
+	title,
+	titleEs,
+	showNavbar = true,
+	description = 'Create professional PDF invoices in your browser. No account needed — fill in a form, preview, download or share by link. In English or Spanish.',
+} = Astro.props;
 const pageTitle = title ? `${title} · EversInvoice` : "EversInvoice";
 const pageTitleEs = titleEs ? `${titleEs} · EversInvoice` : pageTitle;
 ---
@@ -35,8 +41,17 @@ const pageTitleEs = titleEs ? `${titleEs} · EversInvoice` : pageTitle;
 		</script>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+		<!-- Loaded without blocking the first paint: text shows in the system font, then swaps to Inter -->
+		<link
+			rel="preload"
+			as="style"
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+			onload="this.onload=null;this.rel='stylesheet'"
+		/>
+		<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" /></noscript>
 		<title>{pageTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="title-en" content={pageTitle} />
 		<meta name="title-es" content={pageTitleEs} />
 	</head>

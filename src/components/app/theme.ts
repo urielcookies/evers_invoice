@@ -1,6 +1,6 @@
 import { createTheme, Modal, type MantineColorsTuple } from '@mantine/core';
 
-// Matches --color-accent in Layout.astro (light: shade 7, dark: shade 5)
+// Matches --color-accent in Layout.astro. Filled buttons use shade 7 in both modes so white text stays readable
 const terracotta: MantineColorsTuple = [
 	'#fcf1ec',
 	'#f6e0d5',
@@ -30,7 +30,7 @@ const dark: MantineColorsTuple = [
 
 export const theme = createTheme({
 	primaryColor: 'terracotta',
-	primaryShade: { light: 7, dark: 5 },
+	primaryShade: { light: 7, dark: 7 },
 	colors: { terracotta, dark },
 	fontFamily: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
 	headings: { fontFamily: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif" },
