@@ -17,10 +17,7 @@ export const es: Messages = {
 		saveFailed: 'Algo salió mal al guardar. Inténtelo de nuevo.',
 		storageFull: 'El almacenamiento del navegador está lleno. Borre facturas viejas o el logotipo para liberar espacio.',
 		pdfFailed: 'No se pudo crear el PDF. Inténtelo de nuevo.',
-		testingButtons: 'Botones temporales para pruebas',
 		testingMenuLabel: 'Temporal — para pruebas',
-		fillSample: 'Llenar con datos de ejemplo',
-		clearData: 'Borrar datos',
 	},
 
 	context: {
@@ -89,6 +86,17 @@ export const es: Messages = {
 		newSaved: 'Esta factura ya está guardada. El formulario se borrará para la siguiente.',
 		newUnsaved: 'Esta factura todavía no se ha descargado. Si borra el formulario, perderá lo que escribió.',
 		clearForm: 'Borrar formulario',
+	},
+
+	sampleData: {
+		menuItem: 'Datos de ejemplo…',
+		title: 'Datos de ejemplo (para pruebas)',
+		hint: 'Llene partes de la aplicación con datos inventados, o bórrelas. Los cambios al perfil del negocio se guardan de inmediato.',
+		businessProfile: 'Perfil del negocio',
+		invoice: 'Factura',
+		everything: 'Todo',
+		fill: 'Llenar',
+		clear: 'Borrar',
 	},
 
 	problems: {

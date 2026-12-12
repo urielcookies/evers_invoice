@@ -30,6 +30,7 @@ import { DotsIcon, ShareIcon } from './icons';
 import InvoicePreview from './InvoicePreview';
 import LineItemsEditor from './LineItemsEditor';
 import NumberField from './NumberField';
+import SampleDataDialog from './SampleDataDialog';
 import ShareDialog from './ShareDialog';
 import SharedInvoiceImport from './SharedInvoiceImport';
 
@@ -73,6 +74,7 @@ const InvoiceForm = () => {
 	const [previewError, setPreviewError] = useState('');
 	const [isConfirmingNew, setIsConfirmingNew] = useState(false);
 	const [isShareOpen, setIsShareOpen] = useState(false);
+	const [isSampleDataOpen, setIsSampleDataOpen] = useState(false);
 
 	// Keep a draft so a refresh or closed tab doesn't lose work
 	const persistDraft = useDebouncedCallback((draft: InvoiceDraft) => saveDraft(draft), 300);
@@ -231,8 +233,7 @@ const InvoiceForm = () => {
 						</Menu.Target>
 						<Menu.Dropdown>
 							<Menu.Label>{t.common.testingMenuLabel}</Menu.Label>
-							<Menu.Item onClick={fillSample}>{t.common.fillSample}</Menu.Item>
-							<Menu.Item onClick={clearData}>{t.common.clearData}</Menu.Item>
+							<Menu.Item onClick={() => setIsSampleDataOpen(true)}>{t.sampleData.menuItem}</Menu.Item>
 						</Menu.Dropdown>
 					</Menu>
 				</Group>
@@ -414,6 +415,8 @@ const InvoiceForm = () => {
 					setIsPreviewOpen(false);
 				}}
 			/>
+
+			<SampleDataDialog opened={isSampleDataOpen} onClose={() => setIsSampleDataOpen(false)} onFillInvoice={fillSample} onClearInvoice={clearData} />
 
 			<ShareDialog opened={isShareOpen} values={values} business={business} onClose={() => setIsShareOpen(false)} />
 

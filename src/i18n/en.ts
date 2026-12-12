@@ -16,10 +16,7 @@ export const en = {
 		saveFailed: 'Something went wrong while saving. Please try again.',
 		storageFull: 'Browser storage is full. Remove old invoices or the logo to free up space.',
 		pdfFailed: 'The PDF could not be created. Please try again.',
-		testingButtons: 'Temporary buttons for testing',
 		testingMenuLabel: 'Temporary — for testing',
-		fillSample: 'Fill with sample data',
-		clearData: 'Clear data',
 	},
 
 	context: {
@@ -88,6 +85,17 @@ export const en = {
 		newSaved: 'This invoice is saved. The form will be cleared for the next one.',
 		newUnsaved: "This invoice hasn't been downloaded yet. Clearing the form will lose what you've entered.",
 		clearForm: 'Clear form',
+	},
+
+	sampleData: {
+		menuItem: 'Sample data…',
+		title: 'Sample data (for testing)',
+		hint: 'Fill parts of the app with made-up data, or clear them. Business profile changes are saved right away.',
+		businessProfile: 'Business profile',
+		invoice: 'Invoice',
+		everything: 'Everything',
+		fill: 'Fill',
+		clear: 'Clear',
 	},
 
 	problems: {

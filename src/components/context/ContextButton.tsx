@@ -185,30 +185,6 @@ export const ContextDialog = ({ fullWidth = false }: { fullWidth?: boolean }) =>
 		setDraft((current) => ({ ...current, options: { ...current.options, [option]: checked } }));
 	};
 
-	// Temporary testing helpers — they only change the popup; nothing is stored until Save
-	const fillSample = () => {
-		setBranding((current) => ({ ...current, name: 'Desert Finishes Co.', tagline: 'Stucco • Plaster • Exterior finishes' }));
-		setDraft((current) => ({
-			...current,
-			business: [
-				createField({ label: 'Owner', value: 'Maria Lopez' }),
-				createField({ label: 'Phone', value: '(505) 555-0142' }),
-				createField({ label: 'Email', value: 'maria@desertfinishes.example' }),
-				createField({ label: 'Address', value: '1200 Sunset Mesa Dr, Albuquerque, NM 87120' }),
-				createField({ label: 'License #', value: 'NM-GB98-123456' }),
-			],
-			options: { showUnit: true, showTax: true, showDeposit: true },
-		}));
-		setShowErrors(false);
-	};
-
-	const clearData = () => {
-		setBranding({ name: '', tagline: '', logo: '' });
-		setDraft((current) => ({ ...current, business: [], options: { showUnit: false, showTax: false, showDeposit: false } }));
-		setShowErrors(false);
-		setLogoError('');
-	};
-
 	const handleLogo = async (file: File | null) => {
 		if (!file) return;
 		setLogoError('');
@@ -265,18 +241,6 @@ export const ContextDialog = ({ fullWidth = false }: { fullWidth?: boolean }) =>
 
 			<Modal opened={isOpen} onClose={() => setIsOpen(false)} title={t.context.title} size="lg" centered fullScreen={isMobile}>
 				<Stack gap="md">
-					<Group justify="flex-end" gap="xs">
-						<Text size="xs" c="dimmed" mr="auto">
-							{t.common.testingButtons}
-						</Text>
-						<Button variant="subtle" color="gray" size="xs" onClick={fillSample}>
-							{t.common.fillSample}
-						</Button>
-						<Button variant="subtle" color="gray" size="xs" onClick={clearData}>
-							{t.common.clearData}
-						</Button>
-					</Group>
-
 					<Tabs value={activeTab} onChange={setActiveTab}>
 						<Tabs.List mb="md">
 							<Tabs.Tab value="business">{t.context.tabBusiness}</Tabs.Tab>

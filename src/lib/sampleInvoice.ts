@@ -1,4 +1,4 @@
-import { createDefaultContext, createLineItem, createPayment, addDays, today, type FieldDefinition, type Profile } from './db';
+import { createDefaultContext, createField, createLineItem, createPayment, addDays, today, type Field, type FieldDefinition, type Profile } from './db';
 import type { PrintableInvoice } from '../pdf/InvoicePdf';
 
 /** Made-up values for previewing the PDF design. 555 numbers are reserved for fiction. */
@@ -54,3 +54,15 @@ export const createSampleInvoice = (profile: Profile | null): PrintableInvoice =
 			'Payment is due by the date listed above. Please include the invoice number with your payment.',
 	};
 };
+
+export const createSampleBusiness = (): { name: string; tagline: string; fields: Field[] } => ({
+	name: 'Desert Finishes Co.',
+	tagline: 'Stucco • Plaster • Exterior finishes',
+	fields: [
+		createField({ label: 'Owner', value: 'Maria Lopez' }),
+		createField({ label: 'Phone', value: '(505) 555-0142' }),
+		createField({ label: 'Email', value: 'maria@desertfinishes.example' }),
+		createField({ label: 'Address', value: '1200 Sunset Mesa Dr, Albuquerque, NM 87120' }),
+		createField({ label: 'License #', value: 'NM-GB98-123456' }),
+	],
+});
