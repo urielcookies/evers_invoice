@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { forwardRef, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActionIcon, Alert, Badge, Box, Button, Divider, Group, Menu, Modal, Paper, SimpleGrid, Stack, Text, Textarea, TextInput, Title } from '@mantine/core';
 import { DateInput } from '@mantine/dates';
 import { useDebouncedCallback } from '@mantine/hooks';
@@ -14,6 +14,7 @@ import {
 	saveDraft,
 	toInvoiceInput,
 	toPrintableInvoice,
+	type FormProblem,
 	type InvoiceDraft,
 	type InvoiceFormValues,
 } from '../../lib/invoiceForm';
@@ -30,14 +31,14 @@ import NumberField from './NumberField';
 import ShareDialog from './ShareDialog';
 import SharedInvoiceImport from './SharedInvoiceImport';
 
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-	<Paper withBorder p="lg" radius="md">
+const Section = forwardRef<HTMLDivElement, { title: string; children: ReactNode }>(({ title, children }, ref) => (
+	<Paper ref={ref} withBorder p="lg" radius="md" style={{ scrollMarginTop: 80 }}>
 		<Text fw={600} mb="md">
 			{title}
 		</Text>
 		{children}
 	</Paper>
-);
+));
 
 const SummaryRow = ({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) => (
 	<Group justify="space-between">
@@ -58,6 +59,10 @@ const InvoiceForm = () => {
 	const [businessOverride, setBusinessOverride] = useState<SharedBusiness | null>(initialDraft?.businessOverride ?? null);
 
 	const [formError, setFormError] = useState('');
+	const [problem, setProblem] = useState<FormProblem | null>(null);
+	const detailsRef = useRef<HTMLDivElement>(null);
+	const lineItemsRef = useRef<HTMLDivElement>(null);
+	const problemFor = (field: FormProblem['field']) => (problem?.field === field ? problem.message : undefined);
 	const [status, setStatus] = useState('');
 	const [isDownloading, setIsDownloading] = useState(false);
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -73,6 +78,7 @@ const InvoiceForm = () => {
 	}, [values, savedId, businessOverride, persistDraft]);
 
 	const set = <K extends keyof InvoiceFormValues>(key: K, value: InvoiceFormValues[K]) => {
+		if (problem?.field === key) setProblem(null);
 		setValues((current) => ({ ...current, [key]: value }));
 		setFormError('');
 		setStatus('');
@@ -89,10 +95,18 @@ const InvoiceForm = () => {
 		options,
 	});
 
+	/** On a problem: highlight the field, scroll to it and put the cursor in it. */
 	const checkReady = (): boolean => {
-		const problem = findFormProblem(values);
-		setFormError(problem ?? '');
-		return problem === null;
+		const found = findFormProblem(values);
+		setProblem(found);
+		setFormError(found?.message ?? '');
+		if (found) {
+			const section = found.field === 'lineItems' ? lineItemsRef.current : detailsRef.current;
+			section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			const input = found.field === 'lineItems' ? section?.querySelector('input') : section?.querySelector<HTMLInputElement>(`[data-field="${found.field}"]`);
+			input?.focus({ preventScroll: true });
+		}
+		return found === null;
 	};
 
 	const openPreview = async () => {
@@ -248,11 +262,31 @@ const InvoiceForm = () => {
 				</Alert>
 			)}
 
-			<Section title="Invoice details">
+			<Section title="Invoice details" ref={detailsRef}>
 				<SimpleGrid cols={{ base: 1, sm: 3 }}>
-					<TextInput label="Invoice #" value={values.number} onChange={(event) => set('number', event.currentTarget.value)} />
-					<DateInput label="Invoice date" valueFormat="MMM D, YYYY" value={values.issueDate || null} onChange={(value) => set('issueDate', value ?? '')} />
-					<DateInput label="Due date" valueFormat="MMM D, YYYY" value={values.dueDate || null} onChange={(value) => set('dueDate', value ?? '')} />
+					<TextInput
+						label="Invoice #"
+						data-field="number"
+						error={problemFor('number')}
+						value={values.number}
+						onChange={(event) => set('number', event.currentTarget.value)}
+					/>
+					<DateInput
+						label="Invoice date"
+						data-field="issueDate"
+						error={problemFor('issueDate')}
+						valueFormat="MMM D, YYYY"
+						value={values.issueDate || null}
+						onChange={(value) => set('issueDate', value ?? '')}
+					/>
+					<DateInput
+						label="Due date"
+						data-field="dueDate"
+						error={problemFor('dueDate')}
+						valueFormat="MMM D, YYYY"
+						value={values.dueDate || null}
+						onChange={(value) => set('dueDate', value ?? '')}
+					/>
 				</SimpleGrid>
 			</Section>
 
@@ -265,8 +299,8 @@ const InvoiceForm = () => {
 				</Section>
 			</SimpleGrid>
 
-			<Section title="Line items">
-				<LineItemsEditor items={values.lineItems} showUnit={options.showUnit} onChange={(items) => set('lineItems', items)} />
+			<Section title="Line items" ref={lineItemsRef}>
+				<LineItemsEditor items={values.lineItems} showUnit={options.showUnit} error={problemFor('lineItems')} onChange={(items) => set('lineItems', items)} />
 			</Section>
 
 			<SimpleGrid cols={{ base: 1, md: 2 }}>

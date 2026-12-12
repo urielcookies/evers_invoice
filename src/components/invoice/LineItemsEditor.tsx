@@ -8,12 +8,14 @@ import NumberField from './NumberField';
 interface LineItemsEditorProps {
 	items: LineItem[];
 	showUnit: boolean;
+	/** Shown above the items, with the first description highlighted. */
+	error?: string;
 	onChange: (items: LineItem[]) => void;
 }
 
 const toCents = (dollars: number) => Math.round(dollars * 100);
 
-const LineItemsEditor = ({ items, showUnit, onChange }: LineItemsEditorProps) => {
+const LineItemsEditor = ({ items, showUnit, error, onChange }: LineItemsEditorProps) => {
 	const isMobile = useIsMobile();
 
 	const updateItem = (id: string, patch: Partial<LineItem>) => {
@@ -22,9 +24,10 @@ const LineItemsEditor = ({ items, showUnit, onChange }: LineItemsEditorProps) =>
 
 	const removeItem = (id: string) => onChange(items.filter((row) => row.id !== id));
 
-	const inputs = (item: LineItem) => ({
+	const inputs = (item: LineItem, index: number) => ({
 		description: (
 			<TextInput
+				error={error !== undefined && index === 0}
 				aria-label="Description"
 				label={isMobile ? 'Description' : undefined}
 				placeholder="e.g. Color coat, Santa Fe finish"
@@ -81,12 +84,19 @@ const LineItemsEditor = ({ items, showUnit, onChange }: LineItemsEditorProps) =>
 		</Button>
 	);
 
+	const errorMessage = error ? (
+		<Text size="sm" c="red">
+			{error}
+		</Text>
+	) : null;
+
 	// Phones: one card per line item, no sideways scrolling
 	if (isMobile) {
 		return (
 			<Stack gap="sm">
+				{errorMessage}
 				{items.map((item, index) => {
-					const field = inputs(item);
+					const field = inputs(item, index);
 					return (
 						<Paper key={item.id} withBorder p="sm" radius="md" bg="var(--mantine-color-default)">
 							<Stack gap="xs">
@@ -121,6 +131,7 @@ const LineItemsEditor = ({ items, showUnit, onChange }: LineItemsEditorProps) =>
 
 	return (
 		<Stack gap="xs">
+			{errorMessage}
 			<ScrollArea type="auto" offsetScrollbars>
 				<Stack gap="xs" miw={640}>
 					<Group gap="xs" wrap="nowrap">
@@ -144,8 +155,8 @@ const LineItemsEditor = ({ items, showUnit, onChange }: LineItemsEditorProps) =>
 						<Box w={28} />
 					</Group>
 
-					{items.map((item) => {
-						const field = inputs(item);
+					{items.map((item, index) => {
+						const field = inputs(item, index);
 						return (
 							<Group key={item.id} gap="xs" wrap="nowrap">
 								{field.description}

@@ -96,11 +96,19 @@ export const fromPrintableInvoice = (invoice: PrintableInvoice): InvoiceFormValu
 	terms: invoice.terms,
 });
 
-/** Returns a message for the first thing that blocks creating the PDF, or null when it's ready. */
-export const findFormProblem = (values: InvoiceFormValues): string | null => {
-	if (values.number.trim() === '') return 'Add an invoice number.';
-	if (values.issueDate === '' || values.dueDate === '') return 'Add the invoice date and due date.';
-	if (!values.lineItems.some((item) => item.description.trim() !== '')) return 'Add at least one line item.';
+export interface FormProblem {
+	field: 'number' | 'issueDate' | 'dueDate' | 'lineItems';
+	message: string;
+}
+
+/** The first thing that blocks creating the PDF, and which field it's in — or null when it's ready. */
+export const findFormProblem = (values: InvoiceFormValues): FormProblem | null => {
+	if (values.number.trim() === '') return { field: 'number', message: 'Add an invoice number.' };
+	if (values.issueDate === '') return { field: 'issueDate', message: 'Pick the invoice date.' };
+	if (values.dueDate === '') return { field: 'dueDate', message: 'Pick the due date.' };
+	if (!values.lineItems.some((item) => item.description.trim() !== '')) {
+		return { field: 'lineItems', message: 'Describe at least one line item, e.g. "Stucco repair".' };
+	}
 	return null;
 };
 
