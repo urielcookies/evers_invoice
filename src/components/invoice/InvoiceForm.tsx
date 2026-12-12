@@ -67,6 +67,8 @@ const InvoiceForm = () => {
 	const [problem, setProblem] = useState<FormProblem | null>(null);
 	const detailsRef = useRef<HTMLDivElement>(null);
 	const lineItemsRef = useRef<HTMLDivElement>(null);
+	// After a problem is pointed out, the buttons wait until that field is touched
+	const isBlocked = problem !== null;
 	const problemFor = (field: FormProblem['field']) => (problem?.field === field ? t.problems[field] : undefined);
 	const [status, setStatus] = useState('');
 	const [isDownloading, setIsDownloading] = useState(false);
@@ -168,6 +170,7 @@ const InvoiceForm = () => {
 		setSavedId(null);
 		setBusinessOverride(override);
 		setFormError('');
+		setProblem(null);
 		setStatus(t.form.sharedOpened);
 	};
 
@@ -177,6 +180,7 @@ const InvoiceForm = () => {
 		setSavedId(null);
 		setBusinessOverride(null);
 		setFormError('');
+		setProblem(null);
 		setStatus('');
 		setIsConfirmingNew(false);
 	};
@@ -185,6 +189,7 @@ const InvoiceForm = () => {
 		const sample = fromPrintableInvoice(createSampleInvoice(profile));
 		setValues((current) => ({ ...sample, number: current.number, issueDate: current.issueDate, dueDate: current.dueDate }));
 		setFormError('');
+		setProblem(null);
 	};
 
 	/** Empties what was typed; keeps the invoice #, dates and field names. */
@@ -200,6 +205,7 @@ const InvoiceForm = () => {
 			project: emptyValues(current.project),
 		}));
 		setFormError('');
+		setProblem(null);
 		setStatus('');
 	};
 
@@ -381,13 +387,13 @@ const InvoiceForm = () => {
 								</Text>
 							</Box>
 							<Group gap="xs" wrap="nowrap">
-								<ActionIcon variant="default" size={42} aria-label={t.form.share} onClick={openShare}>
+								<ActionIcon variant="default" size={42} aria-label={t.form.share} onClick={openShare} disabled={isBlocked}>
 									<ShareIcon />
 								</ActionIcon>
-								<Button variant="default" h={42} px="sm" onClick={openPreview}>
+								<Button variant="default" h={42} px="sm" onClick={openPreview} disabled={isBlocked}>
 									{t.form.preview}
 								</Button>
-								<Button h={42} px="sm" onClick={download} loading={isDownloading} color={justSaved ? 'teal' : undefined} leftSection={justSaved ? <CheckIcon /> : undefined}>
+								<Button h={42} px="sm" onClick={download} disabled={isBlocked} loading={isDownloading} color={justSaved ? 'teal' : undefined} leftSection={justSaved ? <CheckIcon /> : undefined}>
 									{justSaved ? t.form.saved : t.form.download}
 								</Button>
 							</Group>
@@ -398,13 +404,13 @@ const InvoiceForm = () => {
 				<Group justify="space-between" align="center" gap="lg" wrap="nowrap">
 					<Box style={{ flex: 1, minWidth: 0 }}>{messages}</Box>
 					<Group gap="sm" wrap="nowrap" style={{ flexShrink: 0 }}>
-						<Button variant="default" onClick={openShare}>
+						<Button variant="default" onClick={openShare} disabled={isBlocked}>
 							{t.form.share}
 						</Button>
-						<Button variant="default" onClick={openPreview}>
+						<Button variant="default" onClick={openPreview} disabled={isBlocked}>
 							{t.form.preview}
 						</Button>
-						<Button onClick={download} loading={isDownloading} color={justSaved ? 'teal' : undefined} leftSection={justSaved ? <CheckIcon /> : undefined}>
+						<Button onClick={download} disabled={isBlocked} loading={isDownloading} color={justSaved ? 'teal' : undefined} leftSection={justSaved ? <CheckIcon /> : undefined}>
 							{justSaved ? t.form.saved : t.form.downloadPdf}
 						</Button>
 					</Group>
