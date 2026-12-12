@@ -118,8 +118,9 @@ export const en = {
 	preview: {
 		title: 'Preview',
 		frameTitle: 'Invoice preview',
-		phoneHint: 'Preview not showing on your phone? Use “Open in new tab”.',
 		openNewTab: 'Open in new tab',
+		pageAlt: (number: number) => `Invoice page ${number}`,
+		sendPdf: 'Send PDF',
 	},
 
 	share: {
@@ -158,7 +159,6 @@ export const en = {
 		invoiceTitle: (number: string) => `Invoice ${number}`,
 		openPdf: 'Open PDF',
 		frameTitle: 'Invoice',
-		phoneHint: 'Can’t see the invoice above on your phone? Tap “Open PDF”.',
 		brokenTitle: 'This link doesn’t work',
 		brokenBody: 'It may have been cut off when it was sent. Ask the sender to share it again.',
 		goHome: 'Go to Ever’s Invoice',

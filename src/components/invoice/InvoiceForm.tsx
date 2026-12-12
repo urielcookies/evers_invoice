@@ -114,21 +114,6 @@ const InvoiceForm = () => {
 	const openPreview = async () => {
 		if (!checkReady()) return;
 
-		// Phones can't show a PDF inside the page, so open it straight in the browser's PDF viewer.
-		// The tab must be opened during the tap itself, or Safari blocks it as a popup.
-		const tab = isMobile ? window.open('', '_blank') : null;
-		if (tab) {
-			try {
-				const url = URL.createObjectURL(await renderInvoicePdf(pdfProps()));
-				tab.location.href = url;
-				setTimeout(() => URL.revokeObjectURL(url), 60_000);
-			} catch {
-				tab.close();
-				setFormError(t.common.pdfFailed);
-			}
-			return;
-		}
-
 		setIsPreviewOpen(true);
 		setPreviewBlob(null);
 		setPreviewError('');
@@ -419,6 +404,7 @@ const InvoiceForm = () => {
 			<InvoicePreview
 				opened={isPreviewOpen}
 				blob={previewBlob}
+				fileName={invoiceFileName(values.number, values.billTo)}
 				error={previewError}
 				isDownloading={isDownloading}
 				onClose={() => setIsPreviewOpen(false)}

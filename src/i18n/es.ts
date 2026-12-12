@@ -119,8 +119,9 @@ export const es: Messages = {
 	preview: {
 		title: 'Vista previa',
 		frameTitle: 'Vista previa de la factura',
-		phoneHint: '¿No se ve la vista previa en su teléfono? Use “Abrir en otra pestaña”.',
 		openNewTab: 'Abrir en otra pestaña',
+		pageAlt: (number: number) => `Página ${number} de la factura`,
+		sendPdf: 'Enviar PDF',
 	},
 
 	share: {
@@ -159,7 +160,6 @@ export const es: Messages = {
 		invoiceTitle: (number: string) => `Factura ${number}`,
 		openPdf: 'Abrir PDF',
 		frameTitle: 'Factura',
-		phoneHint: '¿No se ve la factura en su teléfono? Toque “Abrir PDF”.',
 		brokenTitle: 'Este enlace no funciona',
 		brokenBody: 'Puede que se haya cortado al enviarlo. Pídale a quien lo envió que lo comparta otra vez.',
 		goHome: 'Ir a Ever’s Invoice',
