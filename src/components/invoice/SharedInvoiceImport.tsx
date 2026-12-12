@@ -39,7 +39,7 @@ const SharedInvoiceImport = ({ existingDraft, onImport, onInvalidLink }: SharedI
 			name: business.name,
 			tagline: business.tagline,
 			logo: base.logo,
-			defaults: { ...base.defaults, paymentInstructions: business.paymentInstructions, thankYouNote: business.thankYouNote },
+			defaults: { ...base.defaults, thankYouNote: business.thankYouNote },
 		});
 	};
 

@@ -3,6 +3,226 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout title="About">
-	<h1>About</h1>
-	<p>Create professional estimates and invoices as PDFs, right in your browser.</p>
+	<article class="about">
+		<header class="intro">
+			<h1>About Ever's Invoice</h1>
+			<p class="lead">
+				A simple invoice maker that runs right in your browser. Fill in a form, and get a clean, professional PDF invoice you can download,
+				print or send — on your computer or your phone.
+			</p>
+			<p>No account, no sign-up and nothing to install. Your information stays on your device.</p>
+		</header>
+
+		<section>
+			<h2>What it does</h2>
+			<ul class="features">
+				<li><strong>Professional PDF invoices</strong> with your business name, logo and details at the top.</li>
+				<li><strong>Totals done for you</strong> — line totals, subtotal, sales tax, deposit and balance due are calculated as you type.</li>
+				<li><strong>Automatic invoice numbers</strong> like INV-2026-001, INV-2026-002, and so on.</li>
+				<li><strong>Your own fields</strong> — rename, remove or add fields so the invoice fits the way you work.</li>
+				<li><strong>Share by link</strong> — send an invoice by text or email, as view-only or editable.</li>
+				<li><strong>Works on phones</strong>, with light and dark mode.</li>
+			</ul>
+		</section>
+
+		<section>
+			<h2>How to use it</h2>
+			<ol class="steps">
+				<li>
+					<h3>Set up your business once</h3>
+					<p>
+						On the home page, tap <strong>Business context</strong>. Add your business name, an optional tagline and logo, and any details you
+						want on every invoice — phone, email, address, license number, or anything else. Save, and you won't need to do this again.
+					</p>
+				</li>
+				<li>
+					<h3>Fill in the invoice</h3>
+					<p>
+						Enter who you're billing (<strong>Bill to</strong>), the job (<strong>Project</strong>) and your <strong>line items</strong> —
+						a description, quantity, unit and price for each. Add the tax rate and any deposit already received. The totals update as you go.
+					</p>
+				</li>
+				<li>
+					<h3>Preview it</h3>
+					<p>Tap <strong>Preview</strong> to see exactly what the PDF will look like before sending it.</p>
+				</li>
+				<li>
+					<h3>Download or share</h3>
+					<p>
+						<strong>Download PDF</strong> saves the file and keeps a copy of the invoice in the app. <strong>Share</strong> creates a link you
+						can text or email.
+					</p>
+				</li>
+				<li>
+					<h3>Start the next one</h3>
+					<p>Tap <strong>New invoice</strong> to clear the form. The next invoice number is filled in for you.</p>
+				</li>
+			</ol>
+		</section>
+
+		<section>
+			<h2>Sharing an invoice</h2>
+			<div class="cards">
+				<div class="card">
+					<h3>View only</h3>
+					<p>The other person sees the finished invoice and can download the PDF. There's nothing for them to fill in or change.</p>
+				</div>
+				<div class="card">
+					<h3>Editable</h3>
+					<p>
+						The other person gets the full form, filled in exactly like yours, and can change anything before downloading. They're asked before
+						your business details are saved on their device.
+					</p>
+				</div>
+			</div>
+			<p class="note">
+				Shared links are a snapshot: if you change the invoice afterwards, share it again. Logos aren't included in shared links.
+			</p>
+		</section>
+
+		<section>
+			<h2>Tips</h2>
+			<ul class="features">
+				<li>Fields you leave empty don't appear on the PDF, so there are no blank lines.</li>
+				<li>Your work is saved as you type. If you close the page by accident, it'll still be there when you come back.</li>
+				<li>Turn off the unit column, sales tax or deposit lines in <strong>Business context → Options</strong> if you don't use them.</li>
+				<li>On a phone, the balance due and the Preview and Download buttons stay at the bottom of the screen.</li>
+			</ul>
+		</section>
+
+		<section>
+			<h2>Where your information is stored</h2>
+			<p>
+				Everything — your business details and your invoices — is saved <strong>only in this browser, on this device</strong>. Nothing is sent
+				to a server, and there's no account.
+			</p>
+			<ul class="features">
+				<li><strong>Clearing your browser's data deletes it.</strong> Keep the downloaded PDFs as your records.</li>
+				<li>Another device or browser starts empty. To move an invoice over, share it as an editable link.</li>
+				<li>Anyone with a shared link can see that invoice, so only send links to people you'd send the PDF to.</li>
+			</ul>
+		</section>
+
+		<p class="cta"><a href="/">Make an invoice →</a></p>
+	</article>
 </Layout>
+
+<style>
+	.about {
+		max-width: 720px;
+	}
+
+	.intro {
+		margin-bottom: 40px;
+	}
+
+	h1 {
+		font-size: 2rem;
+		margin: 0 0 12px;
+	}
+
+	h2 {
+		font-size: 1.25rem;
+		margin: 0 0 14px;
+	}
+
+	h3 {
+		font-size: 1rem;
+		margin: 0 0 4px;
+	}
+
+	p {
+		margin: 0 0 12px;
+		color: var(--color-text-muted);
+	}
+
+	.lead {
+		font-size: 1.125rem;
+		color: var(--color-text);
+	}
+
+	strong {
+		color: var(--color-text);
+		font-weight: 600;
+	}
+
+	section {
+		margin-bottom: 40px;
+	}
+
+	.features {
+		margin: 0;
+		padding-left: 20px;
+		color: var(--color-text-muted);
+	}
+
+	.features li {
+		margin-bottom: 8px;
+	}
+
+	.steps {
+		list-style: none;
+		counter-reset: step;
+		margin: 0;
+		padding: 0;
+	}
+
+	.steps li {
+		counter-increment: step;
+		position: relative;
+		padding-left: 44px;
+		margin-bottom: 20px;
+	}
+
+	.steps li::before {
+		content: counter(step);
+		position: absolute;
+		left: 0;
+		top: 0;
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		border-radius: 999px;
+		background: var(--color-accent-soft);
+		color: var(--color-accent);
+		font-weight: 700;
+		font-size: 0.875rem;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: 12px;
+		margin-bottom: 12px;
+	}
+
+	.card {
+		padding: 16px;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
+		background: var(--color-surface);
+	}
+
+	.card p {
+		margin: 0;
+	}
+
+	.note {
+		font-size: 0.875rem;
+	}
+
+	.cta a {
+		display: inline-block;
+		padding: 10px 18px;
+		border-radius: var(--radius);
+		background: var(--color-accent);
+		color: #fff;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.cta a:hover {
+		opacity: 0.9;
+	}
+</style>

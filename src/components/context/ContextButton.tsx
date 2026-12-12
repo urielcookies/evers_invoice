@@ -248,6 +248,9 @@ export const ContextDialog = ({ fullWidth = false }: { fullWidth?: boolean }) =>
 			<Modal opened={isOpen} onClose={() => setIsOpen(false)} title="Business context" size="lg" centered fullScreen={isMobile}>
 				<Stack gap="md">
 					<Group justify="flex-end" gap="xs">
+						<Text size="xs" c="dimmed" mr="auto">
+							Temporary buttons for testing
+						</Text>
 						<Button variant="subtle" color="gray" size="xs" onClick={fillSample}>
 							Fill with sample data
 						</Button>

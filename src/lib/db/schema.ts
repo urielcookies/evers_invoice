@@ -43,7 +43,6 @@ export const profileDefaultsSchema = z.object({
 	exclusions: z.string(),
 	estimateTerms: z.string(),
 	invoiceTerms: z.string(),
-	paymentInstructions: z.string(),
 	/** Sales tax %, e.g. 7.625. New invoices start with it; each invoice can override. */
 	taxRate: z.number().min(0).max(100),
 	thankYouNote: z.string(),

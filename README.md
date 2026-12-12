@@ -1,6 +1,6 @@
 # Ever's Invoice
 
-Create professional estimates and invoices as PDFs, right in your browser. Built with Astro.
+A simple invoice maker that runs in your browser and creates professional PDF invoices. Built with Astro.
 
 ## 🚀 Project Structure
 

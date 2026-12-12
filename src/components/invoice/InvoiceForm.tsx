@@ -242,6 +242,7 @@ const InvoiceForm = () => {
 							</ActionIcon>
 						</Menu.Target>
 						<Menu.Dropdown>
+							<Menu.Label>Temporary — for testing</Menu.Label>
 							<Menu.Item onClick={fillSample}>Fill with sample data</Menu.Item>
 							<Menu.Item onClick={clearData}>Clear data</Menu.Item>
 						</Menu.Dropdown>

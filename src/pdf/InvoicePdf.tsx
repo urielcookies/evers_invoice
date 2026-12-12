@@ -176,12 +176,11 @@ const InvoicePdf = ({ invoice, profile, business, options }: InvoicePdfProps) =>
 	const totals = computeInvoiceTotals(invoice, options);
 	const isItemized = invoice.pricingMode === 'itemized';
 	const lineItems = invoice.lineItems.filter((item) => hasText(item.description) || item.unitPrice > 0);
-	const paymentInstructions = profile?.defaults.paymentInstructions ?? '';
 	const thankYouNote = profile?.defaults.thankYouNote ?? '';
 	const businessName = profile?.name.trim() ?? '';
 	const documentTitle = [businessName, 'Invoice', invoice.number].filter(Boolean).join(' – ');
 	const hasParties = filled(invoice.billTo).length > 0 || filled(invoice.project).length > 0;
-	const hasNotes = [invoice.terms, paymentInstructions, invoice.notes].some(hasText);
+	const hasNotes = [invoice.terms, invoice.notes].some(hasText);
 	// Skip columns and lines that would only print blanks or zeros
 	const showUnit = isItemized && options.showUnit && lineItems.some((item) => hasText(item.unit));
 	const showTax = options.showTax && invoice.taxRate > 0;
@@ -279,7 +278,6 @@ const InvoicePdf = ({ invoice, profile, business, options }: InvoicePdfProps) =>
 					{hasNotes && (
 						<View style={styles.notes}>
 							<NoteBlock title="Payment terms" text={invoice.terms} />
-							<NoteBlock title="How to pay" text={paymentInstructions} />
 							<NoteBlock title="Notes" text={invoice.notes} />
 						</View>
 					)}

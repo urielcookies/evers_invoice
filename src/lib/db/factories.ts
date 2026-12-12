@@ -56,7 +56,6 @@ export const createEmptyProfile = (): ProfileInput => ({
 		estimateTerms:
 			'Pricing is subject to the stated scope and validity period. Additional work requires written approval.',
 		invoiceTerms: 'Payment is due by the date listed above. Please include the invoice number with your payment.',
-		paymentInstructions: '',
 		taxRate: 0,
 		thankYouNote: 'Thank you for your business.',
 	},

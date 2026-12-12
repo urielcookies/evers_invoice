@@ -41,7 +41,6 @@ const payloadSchema = z.object({
 		tagline: z.string(),
 		fields: z.array(sharedFieldSchema),
 		options: contextOptionsSchema,
-		paymentInstructions: z.string(),
 		thankYouNote: z.string(),
 	}),
 });
@@ -54,7 +53,6 @@ export const sharedBusinessSchema = z.object({
 	tagline: z.string(),
 	fields: z.array(fieldSchema),
 	options: contextOptionsSchema,
-	paymentInstructions: z.string(),
 	thankYouNote: z.string(),
 });
 
@@ -65,7 +63,6 @@ export const businessFromContext = (profile: Profile | null, context: Context): 
 	tagline: profile?.tagline ?? '',
 	fields: context.business,
 	options: context.options,
-	paymentInstructions: profile?.defaults.paymentInstructions ?? '',
 	thankYouNote: profile?.defaults.thankYouNote ?? '',
 });
 
@@ -74,7 +71,7 @@ export const toPdfProfile = (business: SharedBusiness, logo = '') => ({
 	name: business.name,
 	tagline: business.tagline,
 	logo,
-	defaults: { ...createEmptyProfile().defaults, paymentInstructions: business.paymentInstructions, thankYouNote: business.thankYouNote },
+	defaults: { ...createEmptyProfile().defaults, thankYouNote: business.thankYouNote },
 });
 
 export interface SharedInvoice {
