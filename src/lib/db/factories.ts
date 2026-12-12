@@ -1,6 +1,7 @@
 import { padStart } from 'lodash-es';
 import type { EstimateInput, InvoiceInput, ProfileInput } from './repositories';
-import type { Context, Field, FieldDefinition, LineItem, Payment, Profile } from './schema';
+import { createDefaultContext } from './schema';
+import type { Field, FieldDefinition, LineItem, Payment, Profile } from './schema';
 
 const DEFAULT_PAYMENT_DAYS = 30;
 const DEFAULT_DEPOSIT_PERCENT = 50;
@@ -61,10 +62,9 @@ export const createEmptyProfile = (): ProfileInput => ({
 	},
 });
 
-/** A blank estimate with the Context fields and the business's default wording. */
+/** A blank estimate with the standard fields and the business's default wording. */
 export const createEstimateInput = (
 	profile: Profile | null,
-	context: Context,
 	issueDate: string = today(),
 ): EstimateInput => {
 	const defaults = profile?.defaults ?? createEmptyProfile().defaults;
@@ -73,8 +73,8 @@ export const createEstimateInput = (
 		status: 'draft',
 		issueDate,
 		clientId: null,
-		billTo: fieldsFromDefinitions(context.billTo),
-		project: fieldsFromDefinitions(context.project),
+		billTo: fieldsFromDefinitions(createDefaultContext().billTo),
+		project: fieldsFromDefinitions(createDefaultContext().project),
 		pricingMode: 'itemized',
 		lineItems: [createLineItem()],
 		lumpSumTotal: 0,
@@ -87,10 +87,9 @@ export const createEstimateInput = (
 	};
 };
 
-/** A blank invoice due 30 days after its issue date, with the Context fields and default wording. */
+/** A blank invoice due 30 days after its issue date, with the standard fields and default wording. */
 export const createInvoiceInput = (
 	profile: Profile | null,
-	context: Context,
 	issueDate: string = today(),
 ): InvoiceInput => {
 	const defaults = profile?.defaults ?? createEmptyProfile().defaults;
@@ -100,8 +99,8 @@ export const createInvoiceInput = (
 		issueDate,
 		dueDate: addDays(issueDate, DEFAULT_PAYMENT_DAYS),
 		clientId: null,
-		billTo: fieldsFromDefinitions(context.billTo),
-		project: fieldsFromDefinitions(context.project),
+		billTo: fieldsFromDefinitions(createDefaultContext().billTo),
+		project: fieldsFromDefinitions(createDefaultContext().project),
 		pricingMode: 'itemized',
 		lineItems: [createLineItem()],
 		lumpSumTotal: 0,

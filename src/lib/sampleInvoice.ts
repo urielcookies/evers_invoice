@@ -1,4 +1,4 @@
-import { createLineItem, createPayment, addDays, today, type Context, type FieldDefinition, type Profile } from './db';
+import { createDefaultContext, createLineItem, createPayment, addDays, today, type FieldDefinition, type Profile } from './db';
 import type { PrintableInvoice } from '../pdf/InvoicePdf';
 
 /** Made-up values for previewing the PDF design. 555 numbers are reserved for fiction. */
@@ -19,7 +19,7 @@ const SAMPLE_VALUES: Record<string, string> = {
 	'estimated duration': '5–7 working days',
 };
 
-/** Uses the user's own field names from Context; unknown names get a placeholder so they still show up. */
+/** Fills the standard field names with made-up values; any other name gets a placeholder. */
 const sampleFields = (definitions: FieldDefinition[]) =>
 	definitions.map(({ label }) => ({
 		id: crypto.randomUUID(),
@@ -27,14 +27,15 @@ const sampleFields = (definitions: FieldDefinition[]) =>
 		value: SAMPLE_VALUES[label.trim().toLowerCase()] ?? `Sample ${label.toLowerCase()}`,
 	}));
 
-export const createSampleInvoice = (context: Context, profile: Profile | null): PrintableInvoice => {
+export const createSampleInvoice = (profile: Profile | null): PrintableInvoice => {
+	const standard = createDefaultContext();
 	const issueDate = today();
 	return {
 		number: 'INV-SAMPLE-001',
 		issueDate,
 		dueDate: addDays(issueDate, 30),
-		billTo: sampleFields(context.billTo),
-		project: sampleFields(context.project),
+		billTo: sampleFields(standard.billTo),
+		project: sampleFields(standard.project),
 		pricingMode: 'itemized',
 		lineItems: [
 			createLineItem({ description: 'Surface prep & lath repair', quantity: 1, unit: 'job', unitPrice: 650_00 }),

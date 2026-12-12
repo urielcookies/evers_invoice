@@ -56,7 +56,7 @@ const InvoiceForm = () => {
 	const isMobile = useIsMobile();
 	const { t } = useT();
 	const [initialDraft] = useState(loadDraft);
-	const [values, setValues] = useState<InvoiceFormValues>(() => initialDraft?.values ?? createBlankInvoiceForm(profile, context));
+	const [values, setValues] = useState<InvoiceFormValues>(() => initialDraft?.values ?? createBlankInvoiceForm(profile));
 	const [savedId, setSavedId] = useState<string | null>(initialDraft?.savedId ?? null);
 	const [businessOverride, setBusinessOverride] = useState<SharedBusiness | null>(initialDraft?.businessOverride ?? null);
 
@@ -164,7 +164,7 @@ const InvoiceForm = () => {
 
 	const startNewInvoice = () => {
 		clearDraft();
-		setValues(createBlankInvoiceForm(profile, context));
+		setValues(createBlankInvoiceForm(profile));
 		setSavedId(null);
 		setBusinessOverride(null);
 		setFormError('');
@@ -173,14 +173,14 @@ const InvoiceForm = () => {
 	};
 
 	const fillSample = () => {
-		const sample = fromPrintableInvoice(createSampleInvoice(context, profile));
+		const sample = fromPrintableInvoice(createSampleInvoice(profile));
 		setValues((current) => ({ ...sample, number: current.number, issueDate: current.issueDate, dueDate: current.dueDate }));
 		setFormError('');
 	};
 
 	/** Empties what was typed; keeps the invoice #, dates and field names. */
 	const clearData = () => {
-		const blank = createBlankInvoiceForm(profile, context);
+		const blank = createBlankInvoiceForm(profile);
 		const emptyValues = (fields: InvoiceFormValues['billTo']) => fields.map((field) => ({ ...field, value: '' }));
 		setValues((current) => ({
 			...blank,

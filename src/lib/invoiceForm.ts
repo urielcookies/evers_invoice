@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
 	addDays,
+	createDefaultContext,
 	createLineItem,
 	fieldsFromDefinitions,
 	fieldSchema,
@@ -8,7 +9,6 @@ import {
 	lineItemSchema,
 	peekNextNumber,
 	today,
-	type Context,
 	type InvoiceInput,
 	type Profile,
 } from './db';
@@ -43,14 +43,16 @@ const draftSchema = z.object({
 export type InvoiceFormValues = z.infer<typeof invoiceFormSchema>;
 export type InvoiceDraft = z.infer<typeof draftSchema>;
 
-export const createBlankInvoiceForm = (profile: Profile | null, context: Context): InvoiceFormValues => {
+/** A new invoice always starts with the standard Bill to / Project fields; they can be changed per invoice. */
+export const createBlankInvoiceForm = (profile: Profile | null): InvoiceFormValues => {
 	const issueDate = today();
+	const standard = createDefaultContext();
 	return {
 		number: peekNextNumber(getDb(), 'invoice', issueDate),
 		issueDate,
 		dueDate: addDays(issueDate, DEFAULT_PAYMENT_DAYS),
-		billTo: fieldsFromDefinitions(context.billTo),
-		project: fieldsFromDefinitions(context.project),
+		billTo: fieldsFromDefinitions(standard.billTo),
+		project: fieldsFromDefinitions(standard.project),
 		lineItems: [createLineItem()],
 		taxRate: profile?.defaults.taxRate ?? 0,
 		deposit: 0,
