@@ -1,6 +1,6 @@
 # Ever's Invoice
 
-Estimate and invoice generator for RG Construction Group. Built with Astro.
+Create professional estimates and invoices as PDFs, right in your browser. Built with Astro.
 
 ## 🚀 Project Structure
 

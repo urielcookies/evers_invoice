@@ -1,23 +1,105 @@
 ---
+import Navbar from '../components/Navbar.astro';
+
+interface Props {
+	title?: string;
+}
+
+const { title } = Astro.props;
+const pageTitle = title ? `${title} · Ever's Invoice` : "Ever's Invoice";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Ever's Invoice</title>
+		<script is:inline>
+			try {
+				const savedTheme = localStorage.getItem('evers_invoice:theme');
+				if (savedTheme === 'light' || savedTheme === 'dark') {
+					document.documentElement.dataset.theme = savedTheme;
+				}
+			} catch {}
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+		<title>{pageTitle}</title>
 	</head>
 	<body>
-		<slot />
+		<header>
+			<Navbar />
+		</header>
+		<main>
+			<slot />
+		</main>
 	</body>
 </html>
 
-<style>
+<style is:global>
+	:root {
+		--font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+		--radius: 8px;
+		--content-width: 960px;
+		--gutter: 16px;
+	}
+
+	:root[data-theme='dark'] {
+		color-scheme: dark;
+		--color-bg: #131416;
+		--color-surface: #1b1d20;
+		--color-text: #e8e6e3;
+		--color-text-muted: #9aa0a6;
+		--color-border: #2a2d31;
+		--color-accent: #e07a4f;
+		--color-accent-soft: rgba(224, 122, 79, 0.14);
+		--shadow-nav: 0 1px 0 var(--color-border), 0 2px 12px rgba(0, 0, 0, 0.35);
+	}
+
+	:root[data-theme='light'] {
+		color-scheme: light;
+		--color-bg: #faf8f5;
+		--color-surface: #ffffff;
+		--color-text: #1f2328;
+		--color-text-muted: #5f6368;
+		--color-border: #e8e4de;
+		--color-accent: #b4532a;
+		--color-accent-soft: #f6e9e2;
+		--shadow-nav: 0 1px 0 var(--color-border), 0 2px 8px rgba(31, 35, 40, 0.04);
+	}
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
 	html,
 	body {
 		margin: 0;
 		width: 100%;
-		height: 100%;
+		min-height: 100%;
+	}
+
+	body {
+		font-family: var(--font-sans);
+		background: var(--color-bg);
+		color: var(--color-text);
+		line-height: 1.5;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	h1,
+	h2,
+	h3 {
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+	}
+
+	main {
+		max-width: var(--content-width);
+		margin: 0 auto;
+		padding: 32px var(--gutter);
 	}
 </style>
