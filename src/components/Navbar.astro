@@ -304,6 +304,7 @@ const currentPath = normalize(Astro.url.pathname);
 		font-weight: 500;
 		font-size: 0.9375rem;
 		text-decoration: none;
+		white-space: nowrap;
 		transition:
 			background-color 0.15s,
 			color 0.15s;
@@ -480,8 +481,8 @@ const currentPath = normalize(Astro.url.pathname);
 		}
 	}
 
-	/* Narrow phones: icon-only brand so the links and settings button fit */
-	@media (max-width: 360px) {
+	/* Phones: icon-only brand so the links and settings button fit on one line (Spanish labels are longer) */
+	@media (max-width: 480px) {
 		.brand-text {
 			display: none;
 		}
