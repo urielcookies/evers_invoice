@@ -38,6 +38,12 @@ const pageTitleEs = titleEs ? `${titleEs} · EversInvoice` : pageTitle;
 					document.documentElement.lang = savedLang;
 				}
 			} catch {}
+			// Android/desktop fire this once, possibly before the React install banner loads, so keep it for later
+			window.addEventListener('beforeinstallprompt', (event) => {
+				event.preventDefault();
+				window.__eiInstallPrompt = event;
+				window.dispatchEvent(new Event('ei-install-available'));
+			});
 		</script>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,6 +58,13 @@ const pageTitleEs = titleEs ? `${titleEs} · EversInvoice` : pageTitle;
 		<title>{pageTitle}</title>
 		<meta name="description" content={description} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+		<meta name="theme-color" content="#b4532a" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-title" content="EversInvoice" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 		<meta name="title-en" content={pageTitle} />
 		<meta name="title-es" content={pageTitleEs} />
 	</head>
@@ -77,6 +90,33 @@ const pageTitleEs = titleEs ? `${titleEs} · EversInvoice` : pageTitle;
 
 			syncTitle();
 			new MutationObserver(syncTitle).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+
+			// Offline support: the service worker only exists in production builds
+			if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+				window.addEventListener('load', () => {
+					navigator.serviceWorker
+						.register('/sw.js')
+						.then((registration) => {
+							// An app left open for days still finds new versions when it's brought back
+							document.addEventListener('visibilitychange', () => {
+								if (document.visibilityState === 'visible') registration.update().catch(() => {});
+							});
+						})
+						.catch(() => {
+							// Offline support just won't be available; the app still works online
+						});
+				});
+
+				// A new version took over: reload so old and new files are never mixed (the draft saves on pagehide).
+				// Skipped on the very first install, when there was no previous version to replace.
+				const hadPreviousVersion = Boolean(navigator.serviceWorker.controller);
+				let isReloading = false;
+				navigator.serviceWorker.addEventListener('controllerchange', () => {
+					if (!hadPreviousVersion || isReloading) return;
+					isReloading = true;
+					window.location.reload();
+				});
+			}
 		</script>
 	</body>
 </html>

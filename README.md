@@ -30,6 +30,13 @@ All commands are run from the root of the project, from a terminal:
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 
+## 📱 Install & offline (PWA)
+
+The app is installable (Settings ⚙ → Install app) and works offline. `@vite-pwa/astro` (configured in `astro.config.mjs`) generates `manifest.webmanifest` and a service worker (`sw.js`) that caches the built app. It's only active in production builds (`npm run build && npm run preview`), not `npm run dev`.
+
+- **Updates:** a new deploy is picked up the next time the app is opened online; the page reloads itself once (the invoice draft is saved first).
+- **Emergency off-switch:** if the service worker ever misbehaves, add `selfDestroying: true` to `AstroPWAIntegration({ ... })` and deploy. Each device removes the service worker on its next visit and the site becomes a plain website again.
+
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).

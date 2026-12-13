@@ -31,6 +31,7 @@
   },
   "devDependencies": {
     "@types/lodash-es": "^4.17.12",
+    "@vite-pwa/astro": "^2.0.5",
     "postcss": "^8.5.35",
     "postcss-preset-mantine": "^1.18.0",
     "postcss-simple-vars": "^7.0.1",

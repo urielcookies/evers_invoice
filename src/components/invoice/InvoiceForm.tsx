@@ -86,6 +86,15 @@ const InvoiceForm = () => {
 		persistDraft({ values, savedId, businessOverride });
 	}, [values, savedId, businessOverride, persistDraft]);
 
+	// Save immediately when the page goes away (closing, or the reload after an app update), not after the delay
+	const latestDraft = useRef<InvoiceDraft>({ values, savedId, businessOverride });
+	latestDraft.current = { values, savedId, businessOverride };
+	useEffect(() => {
+		const saveNow = () => saveDraft(latestDraft.current);
+		window.addEventListener('pagehide', saveNow);
+		return () => window.removeEventListener('pagehide', saveNow);
+	}, []);
+
 	const set = <K extends keyof InvoiceFormValues>(key: K, value: InvoiceFormValues[K]) => {
 		if (problem?.field === key) setProblem(null);
 		setValues((current) => ({ ...current, [key]: value }));

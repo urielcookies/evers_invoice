@@ -37,56 +37,208 @@ const currentPath = normalize(Astro.url.pathname);
 					})
 				}
 			</ul>
-			<button type="button" class="lang-toggle" id="lang-toggle">
-				<!-- Shows the language you can switch TO -->
-				<span class="lang-en" aria-hidden="true">ES</span>
-				<span class="lang-es" aria-hidden="true">EN</span>
-				<span class="visually-hidden lang-en">Cambiar a español</span>
-				<span class="visually-hidden lang-es">Switch to English</span>
-			</button>
-			<button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle light and dark mode">
-				<svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<circle cx="12" cy="12" r="4" />
-					<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-				</svg>
-				<svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-				</svg>
-			</button>
+			<div class="settings">
+				<button type="button" class="settings-button" id="settings-button" aria-haspopup="menu" aria-expanded="false" aria-controls="settings-menu">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="12" cy="12" r="3" />
+						<path
+							d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+						/>
+					</svg>
+					<span class="visually-hidden lang-en">Settings</span>
+					<span class="visually-hidden lang-es">Configuración</span>
+				</button>
+
+				<ul class="settings-menu" id="settings-menu" role="menu" hidden>
+					<li role="none">
+						<!-- Shows the language you can switch TO -->
+						<button type="button" class="menu-item" role="menuitem" id="menu-language">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<circle cx="12" cy="12" r="10" />
+								<path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+							</svg>
+							<span class="lang-en">Español</span>
+							<span class="lang-es">English</span>
+						</button>
+					</li>
+					<li role="none">
+						<button type="button" class="menu-item" role="menuitem" id="menu-theme">
+							<svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<circle cx="12" cy="12" r="4" />
+								<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+							</svg>
+							<svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+							</svg>
+							<span class="when-dark"><span class="lang-en">Light mode</span><span class="lang-es">Modo claro</span></span>
+							<span class="when-light"><span class="lang-en">Dark mode</span><span class="lang-es">Modo oscuro</span></span>
+						</button>
+					</li>
+					<li role="none" id="menu-install-item" hidden>
+						<button type="button" class="menu-item" role="menuitem" id="menu-install">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<rect x="6" y="2" width="12" height="20" rx="2" />
+								<path d="M12 7v7M9 11l3 3 3-3" />
+							</svg>
+							<span class="lang-en">Install app</span>
+							<span class="lang-es">Instalar aplicación</span>
+						</button>
+					</li>
+				</ul>
+			</div>
 		</div>
 	</div>
 </nav>
 
-<script>
-	const THEME_KEY = 'evers_invoice:theme';
-	const toggle = document.getElementById('theme-toggle');
+<!-- iPhone/iPad and Mac Safari can't install from a button, so show the steps instead -->
+<dialog class="install-guide" id="install-guide" aria-labelledby="install-guide-title">
+	<h2 id="install-guide-title">
+		<span class="lang-en">Install EversInvoice</span>
+		<span class="lang-es">Instale EversInvoice</span>
+	</h2>
+	<ol class="steps-ios">
+		<li>
+			<span class="lang-en">Tap the <strong>Share</strong> button in the browser’s toolbar.</span>
+			<span class="lang-es">Toque el botón <strong>Compartir</strong> en la barra del navegador.</span>
+		</li>
+		<li>
+			<span class="lang-en">Scroll down and tap <strong>Add to Home Screen</strong>.</span>
+			<span class="lang-es">Desplácese hacia abajo y toque <strong>Añadir a pantalla de inicio</strong>.</span>
+		</li>
+		<li>
+			<span class="lang-en">Tap <strong>Add</strong>. EversInvoice appears on your Home Screen like any other app.</span>
+			<span class="lang-es">Toque <strong>Añadir</strong>. EversInvoice aparecerá en su pantalla de inicio como cualquier otra aplicación.</span>
+		</li>
+	</ol>
+	<ol class="steps-mac">
+		<li>
+			<span class="lang-en">In the menu bar at the top of the screen, click <strong>File</strong>.</span>
+			<span class="lang-es">En la barra de menús arriba de la pantalla, haga clic en <strong>Archivo</strong>.</span>
+		</li>
+		<li>
+			<span class="lang-en">Click <strong>Add to Dock</strong>, then <strong>Add</strong>. EversInvoice opens from your Dock like any other app.</span>
+			<span class="lang-es">Haga clic en <strong>Añadir al Dock</strong> y luego en <strong>Añadir</strong>. EversInvoice se abrirá desde su Dock como cualquier otra aplicación.</span>
+		</li>
+	</ol>
+	<form method="dialog">
+		<button class="guide-done">
+			<span class="lang-en">Got it</span>
+			<span class="lang-es">Entendido</span>
+		</button>
+	</form>
+</dialog>
 
-	toggle?.addEventListener('click', () => {
-		const root = document.documentElement;
-		const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-		root.classList.add('theme-transition');
-		root.dataset.theme = nextTheme;
-		window.setTimeout(() => root.classList.remove('theme-transition'), 300);
+<script>
+	interface BeforeInstallPromptEvent extends Event {
+		prompt: () => Promise<void>;
+		userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+	}
+
+	// Makes this script a module so `declare global` is allowed
+	export {};
+
+	declare global {
+		interface Window {
+			/** Captured early in Layout.astro, before this script runs. */
+			__eiInstallPrompt?: BeforeInstallPromptEvent;
+		}
+		interface Navigator {
+			/** iOS Safari: true when opened from the Home Screen. */
+			standalone?: boolean;
+		}
+	}
+
+	const THEME_KEY = 'evers_invoice:theme';
+	const LANG_KEY = 'evers_invoice:lang';
+	const root = document.documentElement;
+
+	const save = (key: string, value: string) => {
 		try {
-			localStorage.setItem(THEME_KEY, nextTheme);
+			localStorage.setItem(key, value);
 		} catch {
-			// Storage unavailable (e.g. private mode) — theme still applies for this visit
+			// Storage unavailable (e.g. private mode) — the change still applies for this visit
+		}
+	};
+
+	// ---------- Settings menu ----------
+
+	const settingsButton = document.getElementById('settings-button');
+	const menu = document.getElementById('settings-menu');
+
+	const setMenuOpen = (isOpen: boolean) => {
+		if (!menu || !settingsButton) return;
+		menu.hidden = !isOpen;
+		settingsButton.setAttribute('aria-expanded', String(isOpen));
+	};
+
+	settingsButton?.addEventListener('click', () => setMenuOpen(menu?.hidden ?? false));
+
+	document.addEventListener('click', (event) => {
+		if (menu && !menu.hidden && !(event.target instanceof Node && menu.parentElement?.contains(event.target))) setMenuOpen(false);
+	});
+
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && menu && !menu.hidden) {
+			setMenuOpen(false);
+			settingsButton?.focus();
 		}
 	});
 
 	// Language: the React islands and the `.lang-en` / `.lang-es` text all follow `data-lang` on <html>
-	const LANG_KEY = 'evers_invoice:lang';
-	const langToggle = document.getElementById('lang-toggle');
-
-	langToggle?.addEventListener('click', () => {
-		const root = document.documentElement;
+	document.getElementById('menu-language')?.addEventListener('click', () => {
 		const nextLang = root.dataset.lang === 'es' ? 'en' : 'es';
 		root.dataset.lang = nextLang;
 		root.lang = nextLang;
-		try {
-			localStorage.setItem(LANG_KEY, nextLang);
-		} catch {
-			// Storage unavailable — the language still applies for this visit
+		save(LANG_KEY, nextLang);
+		setMenuOpen(false);
+	});
+
+	document.getElementById('menu-theme')?.addEventListener('click', () => {
+		const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+		root.classList.add('theme-transition');
+		root.dataset.theme = nextTheme;
+		window.setTimeout(() => root.classList.remove('theme-transition'), 300);
+		save(THEME_KEY, nextTheme);
+		setMenuOpen(false);
+	});
+
+	// ---------- Install ----------
+
+	const installItem = document.getElementById('menu-install-item');
+	const installGuide = document.getElementById('install-guide') as HTMLDialogElement | null;
+
+	const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+	// iPadOS reports itself as a Mac, so a touch screen is what tells them apart
+	const isIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	const isMacSafari = () =>
+		/Macintosh/.test(navigator.userAgent) &&
+		navigator.maxTouchPoints === 0 &&
+		/Safari/.test(navigator.userAgent) &&
+		!/Chrome|Chromium|Edg|Firefox|OPR/.test(navigator.userAgent);
+
+	const updateInstallItem = () => {
+		if (!installItem) return;
+		installItem.hidden = isInstalled() || !(window.__eiInstallPrompt || isIos() || isMacSafari());
+	};
+
+	updateInstallItem();
+	window.addEventListener('ei-install-available', updateInstallItem);
+	window.addEventListener('appinstalled', updateInstallItem);
+
+	document.getElementById('menu-install')?.addEventListener('click', async () => {
+		setMenuOpen(false);
+		const promptEvent = window.__eiInstallPrompt;
+		if (promptEvent) {
+			await promptEvent.prompt();
+			await promptEvent.userChoice;
+			// The browser's prompt can only be used once
+			window.__eiInstallPrompt = undefined;
+			updateInstallItem();
+			return;
+		}
+		if (installGuide) {
+			installGuide.dataset.platform = isIos() ? 'ios' : 'mac';
+			installGuide.showModal();
 		}
 	});
 </script>
@@ -168,42 +320,6 @@ const currentPath = normalize(Astro.url.pathname);
 		background: var(--color-accent-soft);
 	}
 
-	.lang-toggle {
-		display: grid;
-		place-items: center;
-		min-width: 36px;
-		height: 36px;
-		padding: 0 8px;
-		border: 1px solid var(--color-border);
-		border-radius: 999px;
-		background: transparent;
-		color: var(--color-text-muted);
-		font: inherit;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		letter-spacing: 0.04em;
-		cursor: pointer;
-		transition:
-			background-color 0.15s,
-			color 0.15s,
-			transform 0.12s;
-	}
-
-	.lang-toggle:active,
-	.theme-toggle:active {
-		transform: scale(0.94);
-	}
-
-	.lang-toggle:hover {
-		color: var(--color-text);
-		background: var(--color-bg);
-	}
-
-	.lang-toggle:focus-visible {
-		outline: 2px solid var(--color-accent);
-		outline-offset: 2px;
-	}
-
 	.visually-hidden {
 		position: absolute;
 		width: 1px;
@@ -213,7 +329,11 @@ const currentPath = normalize(Astro.url.pathname);
 		white-space: nowrap;
 	}
 
-	.theme-toggle {
+	.settings {
+		position: relative;
+	}
+
+	.settings-button {
 		display: grid;
 		place-items: center;
 		width: 36px;
@@ -230,18 +350,138 @@ const currentPath = normalize(Astro.url.pathname);
 			transform 0.12s;
 	}
 
-	.theme-toggle:hover {
+	.settings-button:hover,
+	.settings-button[aria-expanded='true'] {
 		color: var(--color-text);
 		background: var(--color-bg);
 	}
 
-	.theme-toggle:focus-visible {
+	.settings-button:active {
+		transform: scale(0.94);
+	}
+
+	.settings-button:focus-visible,
+	.menu-item:focus-visible {
 		outline: 2px solid var(--color-accent);
 		outline-offset: 2px;
 	}
 
-	/* Narrow phones: icon-only brand so the links and theme toggle fit */
-	@media (max-width: 420px) {
+	.settings-menu {
+		position: absolute;
+		top: calc(100% + 8px);
+		right: 0;
+		min-width: 210px;
+		margin: 0;
+		padding: 6px;
+		list-style: none;
+		border: 1px solid var(--color-border);
+		border-radius: 12px;
+		background: var(--color-surface);
+		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+		animation: menu-in 150ms ease-out;
+	}
+
+	.settings-menu[hidden] {
+		display: none;
+	}
+
+	.menu-item {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		width: 100%;
+		min-height: 44px;
+		padding: 8px 12px;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--color-text);
+		font: inherit;
+		font-size: 0.9375rem;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.menu-item:hover {
+		background: var(--color-bg);
+	}
+
+	.menu-item svg {
+		flex-shrink: 0;
+		color: var(--color-text-muted);
+	}
+
+	@keyframes menu-in {
+		from {
+			opacity: 0;
+			transform: translateY(-4px) scale(0.98);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	.install-guide {
+		width: min(420px, calc(100vw - 32px));
+		padding: 24px;
+		border: 1px solid var(--color-border);
+		border-radius: 16px;
+		background: var(--color-surface);
+		color: var(--color-text);
+		box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+	}
+
+	.install-guide::backdrop {
+		background: rgba(0, 0, 0, 0.55);
+	}
+
+	.install-guide h2 {
+		margin: 0 0 12px;
+		font-size: 1.125rem;
+	}
+
+	.install-guide ol {
+		margin: 0 0 20px;
+		padding-left: 20px;
+		line-height: 1.5;
+	}
+
+	.install-guide li + li {
+		margin-top: 8px;
+	}
+
+	.install-guide[data-platform='ios'] .steps-mac,
+	.install-guide[data-platform='mac'] .steps-ios {
+		display: none;
+	}
+
+	.install-guide form {
+		display: flex;
+		justify-content: flex-end;
+		margin: 0;
+	}
+
+	.guide-done {
+		min-height: 40px;
+		padding: 8px 18px;
+		border: 0;
+		border-radius: var(--radius);
+		background: #b4532a;
+		color: #fff;
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.settings-menu {
+			animation: none;
+		}
+	}
+
+	/* Narrow phones: icon-only brand so the links and settings button fit */
+	@media (max-width: 360px) {
 		.brand-text {
 			display: none;
 		}
@@ -249,16 +489,19 @@ const currentPath = normalize(Astro.url.pathname);
 		.link {
 			padding: 8px 10px;
 		}
+	}
 
-		.theme-toggle,
-		.lang-toggle {
-			min-width: 40px;
+	@media (max-width: 420px) {
+		.settings-button {
+			width: 40px;
 			height: 40px;
 		}
 	}
 
 	:global([data-theme='dark']) .icon-moon,
-	:global([data-theme='light']) .icon-sun {
+	:global([data-theme='light']) .icon-sun,
+	:global([data-theme='dark']) .when-light,
+	:global([data-theme='light']) .when-dark {
 		display: none;
 	}
 </style>
